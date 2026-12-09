@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Cashflow Classroom v4: Escape the Rat Race</title>
+  <!-- Firebase v10 Compat SDKs (Works reliably across Safari, Huawei MatePad, and Chrome) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    /* ======================================================================
+       1. MOBILE-FIRST DARK SLATE DESIGN SYSTEM (iOS, HUAWEI, CHROME)
+       ====================================================================== */
+    :root {
+      --bg-canvas: #090e1a;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #26354d;
+      --bg-muted: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-emerald-dark: #059669;
+      --accent-blue: #3b82f6;
+      --accent-blue-dark: #2563eb;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 999px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(59, 130, 246, 0.25);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Protocol Warning Banner */
+    .protocol-warning {
+      background: linear-gradient(90deg, #78350f, #92400e);
+      border-bottom: 1px solid #f59e0b;
+      color: #fef3c7;
+      padding: 10px 16px;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons (Minimum 44px touch height on mobile) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-dark));
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--accent-emerald), var(--accent-emerald-dark));
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #fbbf24, var(--accent-amber));
+      border-color: transparent;
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #fb7185, var(--accent-rose));
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-lg {
+      min-height: 46px;
+      padding: 11px 18px;
+      font-size: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.95);
+      color: var(--text-secondary);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #fcd34d;
+    }
+
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.38);
+      color: #93c5fd;
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 14px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-inner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+    }
+
+    /* Form Controls */
+    .roster-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-top: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    /* KPI Strip & Inflation Ticker */
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-emerald), #2dd4bf);
+      transition: width 0.35s ease;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ticker-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .text-pos { color: #34d399; }
+    .text-neg { color: #fb7185; }
+    .text-blue { color: #60a5fa; }
+    .text-amber { color: #fbbf24; }
+
+    /* Work Shifts & Pacing Bar */
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shift-dots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .shift-dot {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.25s ease;
+    }
+
+    .shift-dot.done {
+      background: var(--accent-emerald);
+      border-color: #6ee7b7;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .work-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pacing-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+    }
+
+    .tab-btn {
+      flex: 1 1 145px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    /* Grids & Breakdown Boxes */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .breakdown-box {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 12px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .breakdown-item span:first-child {
+      color: var(--text-muted);
+    }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+    }
+
+    .line-item:last-child {
+      border-bottom: none;
+    }
+
+    .line-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2, .section-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .section-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Auction Box */
+    .auction-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 840px) {
+      .auction-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .custom-bid-form {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+
+    .quick-bid-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stock-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: middle;
+    }
+
+    tr.me-row {
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    /* Log feed */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-entry {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-muted);
+      border-left: 3px solid var(--accent-blue);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .log-entry.pos { border-left-color: var(--accent-emerald); }
+    .log-entry.neg { border-left-color: var(--accent-rose); }
+    .log-entry.warn { border-left-color: var(--accent-amber); }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+      max-width: 380px;
+    }
+
+    .toast.pos { border-color: rgba(16, 185, 129, 0.7); color: #6ee7b7; }
+    .toast.neg { border-color: rgba(244, 63, 94, 0.7); color: #fda4af; }
+    .toast.warn { border-color: rgba(245, 158, 11, 0.7); color: #fcd34d; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-head h3 {
+      margin: 2px 0 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .banner-win {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- FILE:// WARNING BANNER FOR MOBILE/TABLET USERS -->
+  <div id="fileProtocolBanner" class="protocol-warning">
+    <div>
+      <strong>⚠️ Opened as a Local File (file://):</strong> On iPhone, Huawei MatePad, and some school tablets, local HTML files cannot sync live multiplayer or open in full Safari/Chrome mode. Host this file on a free <strong>https://</strong> link (like GitHub Pages) so all 40 students can play together!
+    </div>
+    <button class="btn btn-sm btn-amber" onclick="openModal('hostingGuideModal')">📖 How to Put Online Free (2 Min)</button>
+  </div>
+
+  <!-- TOP NAVIGATION & CLASSROOM CONTROLS -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">$</div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Cashflow Classroom v4</h1>
+            <span id="connectionBadge" class="badge badge-emerald">Live Classroom Sync</span>
+          </div>
+          <p class="brand-sub">iPhone • Huawei MatePad • Chromebook Ready • Teacher-Paced Multiplayer</p>
+        </div>
+      </div>
+
+      <div class="work-actions">
+        <button class="btn btn-sm" onclick="openModal('hostingGuideModal')">🌐 Host &amp; Play Together</button>
+        <button class="btn btn-sm" onclick="openModal('helpModal')">📘 Game Guide</button>
+        <button class="btn btn-sm btn-amber" onclick="openTeacherControlPanel()">🎓 Teacher Panel</button>
+        <button class="btn btn-sm btn-emerald" onclick="openTeacherSetupModal()">⚙️ Teacher Setup &amp; Export</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STUDENT / ROOM JOIN BAR -->
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="badge badge-emerald">40-Student Live Classroom Edition</span>
+          <h2 style="margin-top: 8px;">Escape the Rat Race</h2>
+          <p class="section-sub">
+            Enter your name and the Teacher's <strong>Room Code</strong>, complete <strong>3 Work Shifts</strong> each month, invest in index funds, stocks, real estate, or live auctions, and grow <strong>Passive Income &gt; Total Expenses</strong>!
+          </p>
+        </div>
+      </div>
+
+      <div class="roster-bar">
+        <div class="field">
+          <label for="studentNameInput">Student Name</label>
+          <input id="studentNameInput" class="input" type="text" maxlength="24" placeholder="Enter your name">
+        </div>
+        <div class="field">
+          <label for="roomCodeInput">Class Room Code</label>
+          <input id="roomCodeInput" class="input mono" type="text" maxlength="16" placeholder="ECON101">
+        </div>
+        <div class="field">
+          <label for="careerSelect">Starting Career</label>
+          <select id="careerSelect" class="select"><option value="analyst">📊 Junior Financial Analyst ($3,600/mo)</option><option value="nurse">🩺 Registered Nurse ($4,200/mo)</option><option value="mechanic">🔧 Master Auto Technician ($3,300/mo)</option><option value="teacher">📚 High School Teacher ($3,450/mo)</option></select>
+        </div>
+        <div class="field">
+          <button class="btn btn-primary" style="width: 100%;" onclick="applyStudentProfile()">
+            🚀 Join / Restart Session
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FREEDOM BANNER -->
+    <section id="freedomBanner" class="banner-win hidden">
+      <div>
+        <span class="badge badge-emerald">🏆 FINANCIAL FREEDOM ACHIEVED!</span>
+        <h2 style="margin: 6px 0 4px; font-size: 20px;">You Escaped the Rat Race!</h2>
+        <p id="freedomSummaryText" style="margin: 0; font-size: 13px; color: var(--text-secondary);"></p>
+      </div>
+      <div class="work-actions">
+        <button class="btn btn-emerald" onclick="switchTab('leaderboard')">🏆 View Class Leaderboard</button>
+      </div>
+    </section>
+
+    <!-- HUD: KPI STRIP & MONTHLY INFLATION TICKER -->
+    <section class="card">
+      <div class="hud-top">
+        <div class="hud-tags">
+          <strong id="hudPlayerTitle" style="font-size: 15px;">Alex Rivera — 📊 Junior Financial Analyst</strong>
+          <span id="hudRoomBadge" class="badge badge-blue mono">ROOM: ECON101</span>
+          <span id="hudMonthBadge" class="badge badge-blue mono">Month 1</span>
+          <span id="hudInflationBadge" class="badge badge-amber mono">📈 Property Inflation: 1.00x</span>
+        </div>
+        <div class="mono" style="font-size: 12px; font-weight: 700;">
+          Goal: Passive <span id="hudPassiveGoal" class="text-pos">$0</span> &gt; Expenses <span id="hudExpenseGoal" class="text-neg">$2,245</span> (<span id="hudFreedomPct">0%</span>)
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="hudProgressBar" class="progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Cash on Hand</div>
+          <div id="hudCash" class="kpi-value mono text-pos">$6,500</div>
+          <div class="kpi-sub">Available to buy or bid</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Monthly Cash Flow</div>
+          <div id="hudCashFlow" class="kpi-value mono text-neg">-$2,245/mo</div>
+          <div class="kpi-sub">(Salary + Passive) − Expenses</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Passive Income</div>
+          <div id="hudPassive" class="kpi-value mono text-pos">$0/mo</div>
+          <div class="kpi-sub">Rentals, businesses &amp; dividends</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Net Worth</div>
+          <div id="hudNetWorth" class="kpi-value mono text-neg">-$5,400</div>
+          <div class="kpi-sub">Cash + Assets − Debts</div>
+        </div>
+      </div>
+
+      <div class="ticker-strip">
+        <span id="inflationTickerText" class="text-amber" style="font-weight: 700;">📊 Month 1 Inflation Report: Property values start at 1.00x baseline. Each month adds +2.0% to +3.5% property inflation!</span>
+        <span id="stockClimateBadge" class="badge badge-blue">Market: Steady Growth 🌤️</span>
+      </div>
+    </section>
+
+    <!-- CLICK-TO-WORK & TEACHER PACING BAR -->
+    <section class="card">
+      <div class="work-grid">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #93c5fd;">
+              Monthly Work Shifts (Complete 3 Shifts for Full Paycheck)
+            </span>
+            <span id="shiftCounterText" class="badge badge-emerald mono">0 / 3 Shifts Completed</span>
+          </div>
+          <div class="shift-dots" id="shiftBlocks"><div class="shift-dot "></div><div class="shift-dot "></div><div class="shift-dot "></div></div>
+          <div id="workStatusSubtext" style="font-size: 12px; color: var(--text-secondary);">Tap Work Shift 3 more time(s) to earn full $3,600 monthly salary.</div>
+        </div>
+
+        <div class="work-actions">
+          <button id="workShiftBtn" class="btn btn-primary btn-lg" onclick="performWorkShift()">
+            <span>💼 Work Shift</span>
+            <span id="shiftPayTag" class="badge mono" style="background: rgba(15,23,42,0.45); color: #fff;">+$1,200</span>
+          </button>
+          <button id="overtimeBtn" class="btn btn-amber btn-lg" onclick="performOvertime()">
+            <span>⚡ Side Hustle</span>
+            <span id="overtimePayTag" class="badge mono" style="background: rgba(15,23,42,0.22); color: #090d16;">+$540</span>
+          </button>
+          <button id="markReadyBtn" class="btn btn-lg" onclick="toggleStudentReady()">
+            <span id="markReadyLabel">✋ Mark Ready for Next Month</span>
+          </button>
+          <button id="soloAdvanceBtn" class="btn btn-emerald btn-lg hidden" onclick="soloAdvanceMonth()" disabled="">
+            ⏭️ Solo Next Month
+          </button>
+        </div>
+      </div>
+
+      <div class="pacing-footer">
+        <span id="teacherPacingText" class="text-amber" style="font-weight: 700;">Month 1 in Progress — Waiting for Teacher to advance the class to Month 2...</span>
+        <span id="classReadySummary" class="badge mono">Class Ready: 0 / 1</span>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs" role="tablist">
+      <button id="tab-marketplace" class="tab-btn active" onclick="switchTab('marketplace')">
+        🏪 Investment Shop
+      </button>
+      <button id="tab-statements" class="tab-btn" onclick="switchTab('statements')">
+        <span>💼 My Portfolio (Sell Assets)</span>
+        <span id="ownedCountPill" class="badge badge-emerald mono">0</span>
+      </button>
+      <button id="tab-auction" class="tab-btn" onclick="switchTab('auction')">
+        <span>🔨 Live Auction</span>
+        <span id="auctionLivePill" class="badge badge-amber">LIVE</span>
+      </button>
+      <button id="tab-bank" class="tab-btn" onclick="switchTab('bank')">
+        🏦 Bank Loans &amp; Debt
+      </button>
+      <button id="tab-leaderboard" class="tab-btn" onclick="switchTab('leaderboard')">
+        <span>🏆 Class Leaderboard</span>
+        <span id="lbCountBadge" class="badge badge-emerald mono">3</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: INVESTMENT SHOP (INDEX FUNDS, STOCKS, REAL ESTATE, BUSINESSES) -->
+    <section id="panel-marketplace" class="modal-stack">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-blue">Investment Shop — Pick Your Assets</span>
+            <h2 style="margin-top: 8px;">Build Passive Income &amp; Beat Monthly Inflation</h2>
+            <p class="section-sub">
+              Choose between <strong>Index Funds</strong> (monthly dividends + steady growth), <strong>Growth Stocks</strong> (buy low, sell high), or <strong>Real Estate &amp; Businesses</strong> (pay a % down payment, borrow the rest via mortgage, collect monthly rent, and sell later after inflation!).
+            </p>
+          </div>
+          <button class="btn btn-sm btn-emerald" onclick="switchTab('statements')">
+            💼 View &amp; Sell My Owned Assets (<span id="shopOwnedShortcutCount">0</span>) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Index Funds & Growth Stocks -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>📈 Index Funds &amp; Growth Stocks</h3>
+            <p class="section-sub"><strong>$X/sh = Price per Share.</strong> Index Funds pay monthly cash dividends; Growth Stocks pay $0 dividend but swing higher in price.</p>
+          </div>
+        </div>
+        <div id="marketStocksGrid" class="cards-grid"><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><span class="badge badge-emerald">Index Fund</span><div style="font-weight: 800; font-size: 14px; margin-top: 5px;">IDX500 — S&amp;P 500 Index Fund</div></div><div style="text-align: right;"><div class="kpi-label">Price per Share</div><div class="mono text-blue" style="font-weight: 800; font-size: 16px;">$120/sh</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">Pays $4/mo cash dividend per share + grows steadily ~1.8% per month.</p><div class="breakdown-box"><div class="breakdown-item"><span>Monthly Dividend</span><span class="mono text-pos">+$4/mo per share</span></div><div class="breakdown-item"><span>Shares Owned</span><strong class="mono">0 sh ($0)</strong></div></div><div class="stock-btn-row"><button class="btn btn-sm btn-emerald" onclick="buyStock(0, 1)">Buy 1</button><button class="btn btn-sm btn-emerald" onclick="buyStock(0, 5)">Buy 5</button><button class="btn btn-sm" disabled="" onclick="sellStock(0, 1)">Sell 1</button><button class="btn btn-sm" disabled="" onclick="sellStock(0, 0)">Sell All</button></div></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><span class="badge badge-emerald">Index Fund</span><div style="font-weight: 800; font-size: 14px; margin-top: 5px;">REITX — Real Estate Dividend ETF</div></div><div style="text-align: right;"><div class="kpi-label">Price per Share</div><div class="mono text-blue" style="font-weight: 800; font-size: 16px;">$85/sh</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">High-yield property index paying $5/mo dividend per share + steady growth.</p><div class="breakdown-box"><div class="breakdown-item"><span>Monthly Dividend</span><span class="mono text-pos">+$5/mo per share</span></div><div class="breakdown-item"><span>Shares Owned</span><strong class="mono">0 sh ($0)</strong></div></div><div class="stock-btn-row"><button class="btn btn-sm btn-emerald" onclick="buyStock(1, 1)">Buy 1</button><button class="btn btn-sm btn-emerald" onclick="buyStock(1, 5)">Buy 5</button><button class="btn btn-sm" disabled="" onclick="sellStock(1, 1)">Sell 1</button><button class="btn btn-sm" disabled="" onclick="sellStock(1, 0)">Sell All</button></div></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><span class="badge badge-amber">Growth Stock</span><div style="font-weight: 800; font-size: 14px; margin-top: 5px;">TECHX — AI &amp; Robotics Growth Stock</div></div><div style="text-align: right;"><div class="kpi-label">Price per Share</div><div class="mono text-blue" style="font-weight: 800; font-size: 16px;">$150/sh</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">Pays $0/mo dividend, but price swings -12% to +18%/mo — buy low, sell high!</p><div class="breakdown-box"><div class="breakdown-item"><span>Monthly Dividend</span><span class="mono text-muted">$0/mo (Price Growth Only)</span></div><div class="breakdown-item"><span>Shares Owned</span><strong class="mono">0 sh ($0)</strong></div></div><div class="stock-btn-row"><button class="btn btn-sm btn-emerald" onclick="buyStock(2, 1)">Buy 1</button><button class="btn btn-sm btn-emerald" onclick="buyStock(2, 5)">Buy 5</button><button class="btn btn-sm" disabled="" onclick="sellStock(2, 1)">Sell 1</button><button class="btn btn-sm" disabled="" onclick="sellStock(2, 0)">Sell All</button></div></div></div>
+      </div>
+
+      <!-- Real Estate -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>🏘️ Real Estate Properties (Down Payment + Bank Mortgage)</h3>
+            <p class="section-sub">
+              <strong>What does "% Down" mean?</strong> You only pay the Down Payment in cash today; the bank lends you the remaining Mortgage. Each month, property values inflate by <strong>+2.0% to +3.5%</strong> so your equity grows!
+            </p>
+          </div>
+        </div>
+        <div id="marketRealEstateGrid" class="two-col"><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🏘️ Starter 2-Bed Condo</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">15% Cash Down</span><span class="badge badge-amber mono">7.2% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$68,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">Low 15% down payment with a 7.2% APR mortgage. Ideal first rental property.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (15%)</span><strong class="mono text-blue">$10,200</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$57,800</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$1,120/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$622/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$498/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('realestate', 're_condo')">Need $3,700 More Cash</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🏡 Suburban Duplex (2 Units)</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">20% Cash Down</span><span class="badge badge-amber mono">8.1% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$122,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">20% down payment at 8.1% APR. Two tenants generate double rental income.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (20%)</span><strong class="mono text-blue">$24,400</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$97,600</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$2,050/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$1,113/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$937/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('realestate', 're_duplex')">Need $17,900 More Cash</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🏢 4-Plex Apartment Building</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">25% Cash Down</span><span class="badge badge-amber mono">8.9% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$230,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">25% down payment at 8.9% APR. Strong multi-unit passive cash flow.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (25%)</span><strong class="mono text-blue">$57,500</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$172,500</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$3,850/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$2,096/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$1,754/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('realestate', 're_fourplex')">Need $51,000 More Cash</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🏬 Neighborhood Retail Strip</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">30% Cash Down</span><span class="badge badge-amber mono">9.6% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$400,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">30% down commercial mortgage at 9.6% APR. High monthly store rent.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (30%)</span><strong class="mono text-blue">$120,000</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$280,000</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$6,600/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$3,625/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$2,975/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('realestate', 're_retail')">Need $113,500 More Cash</button></div></div>
+      </div>
+
+      <!-- Small Businesses -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>🚀 Small Businesses &amp; Cash-Flow Ventures</h3>
+            <p class="section-sub">Higher monthly cash yield • Business resale value also rises with monthly inflation</p>
+          </div>
+        </div>
+        <div id="marketBusinessGrid" class="two-col"><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🥤 Vending Machine Route (8 Units)</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">100% Cash Down</span><span class="badge badge-amber mono">0% No Loan</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$6,500</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">100% cash purchase (no loan). Great early cash-flow booster.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (100%)</span><strong class="mono text-blue">$6,500</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$0</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$460/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$115/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$345/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="buyCatalogAsset('business', 'biz_vending')">Buy Now ($6,500 Cash Down)</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">📦 Automated E-Commerce Store</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">35% Cash Down</span><span class="badge badge-amber mono">11.5% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$14,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">35% down with 11.5% seller loan. Strong online profit margin.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (35%)</span><strong class="mono text-blue">$4,900</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$9,100</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$980/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$420/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$560/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="buyCatalogAsset('business', 'biz_ecom')">Buy Now ($4,900 Cash Down)</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">🧺 24/7 Smart Laundromat</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">25% Cash Down</span><span class="badge badge-amber mono">9.4% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$56,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">25% down business loan at 9.4% APR. Reliable neighborhood demand.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (25%)</span><strong class="mono text-blue">$14,000</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$42,000</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$1,900/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$950/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$950/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('business', 'biz_laundry')">Need $7,500 More Cash</button></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;"><div><div style="font-size: 15px; font-weight: 800;">☕ Drive-Thru Coffee Franchise</div><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;"><span class="badge badge-blue mono">20% Cash Down</span><span class="badge badge-amber mono">8.7% Mortgage APR</span></div></div><div style="text-align: right;"><div class="kpi-label">Full Property Value</div><div class="mono" style="font-weight: 800; font-size: 15px;">$160,000</div></div></div><p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">20% down franchise loan at 8.7% APR. High daily customer volume.</p><div class="breakdown-box"><div class="breakdown-item"><span>Cash Down (20%)</span><strong class="mono text-blue">$32,000</strong></div><div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">$128,000</strong></div><div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+$3,720/mo</strong></div><div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-$2,262/mo</strong></div></div><div class="line-total"><span>Net Passive Cash Flow</span><span class="mono text-pos">+$1,458/mo</span></div><button class="btn btn-primary" style="width: 100%; margin-top: 10px;" disabled="" onclick="buyCatalogAsset('business', 'biz_coffee')">Need $25,500 More Cash</button></div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MY PORTFOLIO (SELL ASSETS) & FINANCIAL STATEMENTS -->
+    <section id="panel-statements" class="modal-stack hidden">
+      <div class="two-col">
+        <!-- Balance Sheet & Sell Owned Properties/Businesses -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>💼 My Owned Portfolio (Sell Assets for Profit)</h2>
+              <p class="section-sub">Every asset you buy appears here. Sell anytime to collect <strong>Current Value − Remaining Mortgage</strong> in cash!</p>
+            </div>
+            <span id="bsNetWorthBadge" class="badge badge-blue mono">Net Worth: -$5,400</span>
+          </div>
+
+          <div class="card-inner" style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #34d399; margin-bottom: 6px;">
+              <span>Owned Assets &amp; Resale Value</span>
+              <span id="bsTotalAssets" class="mono">$6,500</span>
+            </div>
+            <div id="bsAssetRows"><div class="line-item"><span>Cash on Hand</span><strong class="mono text-pos">$6,500</strong></div><div class="line-item" style="color: var(--text-muted);">No properties or stocks owned yet — visit the 🏪 Investment Shop tab to buy!</div></div>
+          </div>
+
+          <div class="card-inner">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fb7185; margin-bottom: 6px;">
+              <span>Active Mortgages &amp; Loans</span>
+              <span id="bsTotalLiabilities" class="mono">$11,900</span>
+            </div>
+            <div id="bsLiabilityRows"><div class="line-item"><span>Credit Card Balance (21%)</span><strong class="mono text-neg">$2,400</strong></div><div class="line-item"><span>Student Loan (5.8%)</span><strong class="mono text-neg">$9,500</strong></div></div>
+          </div>
+        </div>
+
+        <!-- Monthly Income Statement -->
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>💵 Monthly Income Statement</h2>
+              <p class="section-sub">To win, make <strong>Passive Income &gt; Total Monthly Expenses</strong></p>
+            </div>
+            <span id="isCashFlowBadge" class="badge mono badge-rose">-$2,245/mo</span>
+          </div>
+
+          <div class="card-inner" style="margin-bottom: 12px;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #34d399; margin-bottom: 6px;">
+              Monthly Income
+            </div>
+            <div class="line-item">
+              <span id="isSalaryLabel">Active Job Paycheck (0/3 shifts)</span>
+              <strong id="isEarnedSalary" class="mono text-pos">$0</strong>
+            </div>
+            <div class="line-item">
+              <span>Passive Income (Rent + Business + Index Dividends)</span>
+              <strong id="isPassiveIncome" class="mono text-pos">$0</strong>
+            </div>
+            <div class="line-total">
+              <span>Total Monthly Income</span>
+              <span id="isTotalIncome" class="mono text-pos">$0</span>
+            </div>
+          </div>
+
+          <div class="card-inner">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fb7185; margin-bottom: 6px;">
+              Monthly Expenses &amp; Debt Payments
+            </div>
+            <div class="line-item">
+              <span>Income Taxes</span>
+              <span id="isTaxes" class="mono text-neg">-$620</span>
+            </div>
+            <div class="line-item">
+              <span>Living Expenses (Rises +0.8%/mo with inflation)</span>
+              <span id="isLiving" class="mono text-neg">-$1,350</span>
+            </div>
+            <div class="line-item">
+              <span>Consumer Debts, Bank Loans &amp; Property Mortgages</span>
+              <span id="isDebtService" class="mono text-neg">-$275</span>
+            </div>
+            <div class="line-total">
+              <span>Total Monthly Expenses</span>
+              <span id="isTotalExpenses" class="mono text-neg">-$2,245</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h3>📜 Classroom Ledger &amp; Inflation History</h3>
+            <p class="section-sub">Tracks your shifts, stock/property trades, monthly inflation gains, and auctions</p>
+          </div>
+        </div>
+        <div id="activityLogList" class="log-list"><div class="log-entry info">Joined Room ECON101 as Junior Financial Analyst with $6,500 cash.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE CLASSROOM AUCTION (GENTLE MONTH SCALING + CUSTOM BID) -->
+    <section id="panel-auction" class="modal-stack hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="badge badge-amber">🔨 Live Classroom Property Auction</span>
+            <h2 style="margin-top: 8px;">Bid Any Amount Against Classmates</h2>
+            <p class="section-sub">
+              Starting bids start at <strong>$1,000–$3,000 in Month 1</strong> and scale gently each month (+$450 to +$650/mo). Enter your own custom bid or use the quick increment buttons!
+            </p>
+          </div>
+          <div class="kpi-box" style="padding: 10px 16px;">
+            <div class="kpi-label">Your Cash on Hand</div>
+            <div id="auctionPlayerCash" class="kpi-value mono text-pos">$6,500</div>
+          </div>
+        </div>
+
+        <div class="auction-grid">
+          <div class="card-inner">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <span id="aucIcon" style="font-size: 36px;">🏠</span>
+                <div>
+                  <span id="aucStatusBadge" class="badge badge-emerald">OPEN FOR BIDS</span>
+                  <h3 id="aucTitle" style="margin: 6px 0 0; font-size: 18px; font-weight: 800;">Tax-Lien Studio Condo</h3>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div class="kpi-label">Market Value</div>
+                <div id="aucMarketValue" class="mono text-blue" style="font-size: 16px; font-weight: 800;">$26,000</div>
+              </div>
+            </div>
+
+            <p id="aucDesc" style="font-size: 13px; color: var(--text-secondary); margin: 12px 0;">City tax-lien auction! 100% debt-free condo — winner keeps all $290/mo rent.</p>
+
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="kpi-box" style="padding: 10px;">
+                <div class="kpi-label">Net Cash Flow</div>
+                <div id="aucCashFlow" class="mono text-pos" style="font-size: 15px; font-weight: 800;">+$290/mo</div>
+              </div>
+              <div class="kpi-box" style="padding: 10px;">
+                <div class="kpi-label">Starting Bid</div>
+                <div id="aucStartBid" class="mono" style="font-size: 15px; font-weight: 800;">$1,200</div>
+              </div>
+              <div class="kpi-box" style="padding: 10px;">
+                <div class="kpi-label">Attached Mortgage</div>
+                <div id="aucMortgageInfo" class="mono text-amber" style="font-size: 12px; font-weight: 800;">$0 (100% Debt-Free)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-inner" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="text-align: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);">
+              <div class="kpi-label">Current Highest Bid</div>
+              <div id="aucHighestBid" class="mono text-blue" style="font-size: 32px; font-weight: 900; margin: 4px 0;">$1,200</div>
+              <div id="aucHighestBidder" style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">No bids yet — enter your bid below!</div>
+            </div>
+
+            <div>
+              <label for="customBidInput" style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-top: 10px;">
+                Enter Your Custom Bid ($)
+              </label>
+              <div class="custom-bid-form">
+                <input id="customBidInput" class="input mono" type="number" min="100" step="50" placeholder="e.g. 1750">
+                <button id="placeCustomBidBtn" class="btn btn-emerald" onclick="submitCustomAuctionBid()">Place Bid</button>
+              </div>
+              <div class="quick-bid-row">
+                <button id="bidBtn250" class="btn btn-sm btn-primary" onclick="placeQuickAuctionBid(250)">Quick +$250</button>
+                <button id="bidBtn1000" class="btn btn-sm btn-primary" onclick="placeQuickAuctionBid(1000)">Quick +$1,000</button>
+              </div>
+            </div>
+
+            <div style="font-size: 11px; color: var(--text-muted); text-align: center;">
+              Winner pays their winning bid in cash when Teacher closes the auction or advances the month.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BANK LOANS & DEBT PAYOFF -->
+    <section id="panel-bank" class="two-col hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>🏛️ Classroom Bank — Variable-APR Loans</h2>
+            <p class="section-sub">Borrow cash for investments, but watch out for high monthly interest rates!</p>
+          </div>
+        </div>
+
+        <div id="loanTiersContainer" class="modal-stack" style="margin-bottom: 18px;"><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;"><div style="display: flex; align-items: center; gap: 8px;"><strong>Secured Asset Credit Line</strong><span class="badge badge-emerald mono">9.5% APR</span></div><span class="mono" style="font-size: 12px; color: var(--text-muted);">Avail Limit: $15,000</span></div><p style="font-size: 12px; color: var(--text-secondary); margin: 6px 0 10px;">Requires owning at least $10,000 in properties/businesses. Lowest bank borrowing rate (Max $15,000).</p><div class="work-actions"><button class="btn btn-sm btn-primary" disabled="" onclick="takeBankLoan('secured', 1000)">+ Borrow $1,000</button><button class="btn btn-sm btn-primary" disabled="" onclick="takeBankLoan('secured', 5000)">+ Borrow $5,000</button><span class="text-amber" style="font-size: 11px; font-weight: 700;">🔒 Own $10,000+ in assets</span></div></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;"><div style="display: flex; align-items: center; gap: 8px;"><strong>Standard Personal Bank Loan</strong><span class="badge badge-blue mono">15.0% APR</span></div><span class="mono" style="font-size: 12px; color: var(--text-muted);">Avail Limit: $20,000</span></div><p style="font-size: 12px; color: var(--text-secondary); margin: 6px 0 10px;">Unsecured personal loan (Max $20,000). Higher monthly interest — borrow wisely.</p><div class="work-actions"><button class="btn btn-sm btn-primary" onclick="takeBankLoan('standard', 1000)">+ Borrow $1,000</button><button class="btn btn-sm btn-primary" onclick="takeBankLoan('standard', 5000)">+ Borrow $5,000</button></div></div><div class="card-inner"><div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;"><div style="display: flex; align-items: center; gap: 8px;"><strong>Emergency Fast Cash Loan</strong><span class="badge badge-rose mono">24.0% APR</span></div><span class="mono" style="font-size: 12px; color: var(--text-muted);">Avail Limit: $10,000</span></div><p style="font-size: 12px; color: var(--text-secondary); margin: 6px 0 10px;">High-cost 24.0% APR loan (Max $10,000). Heavy monthly interest reduces cash flow.</p><div class="work-actions"><button class="btn btn-sm btn-primary" onclick="takeBankLoan('fastcash', 1000)">+ Borrow $1,000</button><button class="btn btn-sm btn-primary" onclick="takeBankLoan('fastcash', 5000)">+ Borrow $5,000</button></div></div></div>
+
+        <h3 style="margin: 0 0 8px; font-size: 14px; font-weight: 800;">Your Active Bank Loans</h3>
+        <div id="activeBankLoansList" class="modal-stack"><div class="card-inner" style="font-size: 12px; color: var(--text-muted);">No active bank loans.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>💳 Existing Consumer Debts</h2>
+            <p class="section-sub">Pay off starting balances early to eliminate monthly payments and boost cash flow</p>
+          </div>
+        </div>
+        <div id="debtDeskList" class="modal-stack"><div class="card-inner" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><div><strong>Credit Card Balance</strong><div class="mono" style="font-size: 12px; color: var(--text-muted);">Balance: $2,400 • Payment: $110/mo (21% APR)</div></div><button class="btn btn-sm btn-emerald" onclick="payOffConsumerDebt('d_card')">Pay Off</button></div><div class="card-inner" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;"><div><strong>Student Loan</strong><div class="mono" style="font-size: 12px; color: var(--text-muted);">Balance: $9,500 • Payment: $165/mo (5.8% APR)</div></div><button class="btn btn-sm btn-emerald" disabled="" onclick="payOffConsumerDebt('d_student')">Pay Off</button></div></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIVE CLASSROOM LEADERBOARD -->
+    <section id="panel-leaderboard" class="card hidden">
+      <div class="section-head">
+        <div>
+          <h2>🏆 Classroom Financial Freedom Leaderboard</h2>
+          <p class="section-sub" id="leaderboardSubtext">
+            Shows all students in your Room Code • Ranked by Escaped Status, Freedom %, and Net Worth
+          </p>
+        </div>
+        <div class="work-actions">
+          <button class="btn btn-sm" onclick="renderLeaderboard()">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <div id="leaderboardOfflineNotice" class="card-inner hidden" style="margin-bottom: 14px; border-color: rgba(245, 158, 11, 0.4);">
+        <strong class="text-amber">ℹ️ Currently in Local Practice Mode:</strong>
+        <span style="font-size: 12px; color: var(--text-secondary);">
+          You are seeing your own score plus 2 practice bots because Firebase isn't connected yet. Once the Teacher connects Firebase in <strong>⚙️ Teacher Setup &amp; Export</strong> and shares the hosted link, all 40 classmates appear here automatically!
+        </span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student &amp; Career</th>
+              <th>Status</th>
+              <th>Passive / Expenses</th>
+              <th>Monthly Cash Flow</th>
+              <th>Net Worth</th>
+              <th style="text-align: right;">Pacing</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody"><tr class="me-row"><td class="mono" style="font-weight: 800;">🥇 1</td><td><div style="font-weight: 700;">Alex Rivera (You)</div><div style="font-size: 11px; color: var(--text-muted);">Analyst 📊 • M1</div></td><td><span class="badge mono">0% Freedom</span></td><td class="mono"><span class="text-pos">$0</span> / <span class="text-neg">$2,245</span></td><td class="mono text-neg" style="font-weight: 700;">-$2,245/mo</td><td class="mono" style="font-weight: 800;">-$5,400</td><td style="text-align: right;"><span class="badge badge-amber">Working</span></td></tr><tr class=""><td class="mono" style="font-weight: 800;">🥈 2</td><td><div style="font-weight: 700;">Maya Lin (Practice Bot)</div><div style="font-size: 11px; color: var(--text-muted);">Nurse 🩺 • M1</div></td><td><span class="badge mono">undefined% Freedom</span></td><td class="mono"><span class="text-pos">$1,120</span> / <span class="text-neg">$2,460</span></td><td class="mono text-pos" style="font-weight: 700;">+$2,120/mo</td><td class="mono" style="font-weight: 800;">$18,500</td><td style="text-align: right;"><span class="badge badge-emerald">✅ Ready</span></td></tr><tr class=""><td class="mono" style="font-weight: 800;">🥉 3</td><td><div style="font-weight: 700;">Devon Brooks (Practice Bot)</div><div style="font-size: 11px; color: var(--text-muted);">Technician 🔧 • M1</div></td><td><span class="badge mono">undefined% Freedom</span></td><td class="mono"><span class="text-pos">$680</span> / <span class="text-neg">$1,905</span></td><td class="mono text-pos" style="font-weight: 700;">+$1,535/mo</td><td class="mono" style="font-weight: 800;">$9,400</td><td style="text-align: right;"><span class="badge badge-amber">Working</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       MODAL 1: TEACHER CONTROL PANEL (PROTECTED BY CUSTOM TEACHER PASSWORD)
+       ====================================================================== -->
+  <div id="teacherModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-amber">Password-Protected Host Controls</span>
+          <h3>🎓 Teacher Control Panel</h3>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('teacherModal')">✕</button>
+      </div>
+
+      <div id="teacherPinGate" class="card-inner modal-stack">
+        <p style="margin: 0; font-size: 13px; color: var(--text-secondary);">
+          Enter your secret <strong>Teacher Password</strong> to advance class months or control live auctions. Students do not have this password.
+        </p>
+        <div class="work-actions">
+          <input id="teacherPinInput" class="input" type="password" maxlength="32" placeholder="Enter Teacher Password" style="max-width: 240px;">
+          <button class="btn btn-primary" onclick="unlockTeacherPanel()">Unlock Controls</button>
+        </div>
+        <div id="teacherPinError" class="text-neg" style="font-size: 12px; font-weight: 700;"></div>
+      </div>
+
+      <div id="teacherUnlockedBody" class="modal-stack hidden">
+        <div class="card-inner">
+          <div class="section-head">
+            <div>
+              <h4 style="margin: 0; font-size: 15px;">⏱️ Class-Wide Month Pacing (Room: <span id="tcRoomCode" class="mono text-blue">ECON101</span>)</h4>
+              <p class="section-sub">Advances all connected students to the next month simultaneously</p>
+            </div>
+            <div class="mono" style="text-align: right; font-size: 12px;">
+              <div>Class Month: <strong id="tcCurrentMonth" class="text-blue" style="font-size: 15px;">1</strong></div>
+              <div>Ready: <strong id="tcReadyCount" class="text-pos">0 / 1</strong></div>
+            </div>
+          </div>
+          <div class="work-actions">
+            <button class="btn btn-emerald" style="flex: 1;" onclick="teacherAdvanceClassMonth()">
+              ⏭️ Advance Entire Class to Next Month
+            </button>
+            <button class="btn btn-rose btn-sm" onclick="teacherResetClassRoom()">
+              🔄 Reset Room to Month 1
+            </button>
+          </div>
+        </div>
+
+        <div class="card-inner">
+          <div class="section-head">
+            <div>
+              <h4 style="margin: 0; font-size: 15px;">🔨 Live Auction Controls</h4>
+              <p class="section-sub" id="tcAuctionStatus">Active lot ready</p>
+            </div>
+          </div>
+          <div class="work-actions">
+            <button class="btn btn-amber btn-sm" onclick="teacherCloseAndAwardAuction()">
+              🏆 Close Auction &amp; Award Winner
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="teacherLaunchNewAuction()">
+              ✨ Launch Next Auction Property
+            </button>
+          </div>
+        </div>
+
+        <div class="card-inner">
+          <h4 style="margin: 0 0 6px; font-size: 13px;">🧪 Solo Testing Button</h4>
+          <p class="section-sub" style="margin-bottom: 10px;">Enable a personal "Solo Next Month" button on this device to test solo.</p>
+          <button id="toggleSoloBtn" class="btn btn-sm" onclick="toggleSoloPracticeMode()">
+            Enable Solo Advance Button
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: TEACHER SETUP & HTML EXPORT (CUSTOM PASSWORD + FIREBASE)
+       ====================================================================== -->
+  <div id="setupExportModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-emerald">One-Time Teacher Setup</span>
+          <h3>⚙️ Set Teacher Password, Firebase &amp; Export</h3>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('setupExportModal')">✕</button>
+      </div>
+
+      <div class="modal-stack">
+        <div class="card-inner modal-stack">
+          <div>
+            <strong style="font-size: 14px;">Step 1: Set Your Secret Teacher Password</strong>
+            <p class="section-sub">Only you will know this password. When you click "Save Game HTML" below, this password is baked into the student file so students cannot open the Teacher Panel.</p>
+          </div>
+          <div class="work-actions">
+            <input id="setupTeacherPasswordInput" class="input" type="text" maxlength="32" placeholder="Set secret password (default: teach2026)" style="max-width: 280px;">
+            <button class="btn btn-primary btn-sm" onclick="saveSetupTeacherPassword()">Save Password</button>
+          </div>
+          <div id="setupPassStatus" class="text-pos" style="font-size: 12px; font-weight: 700;"></div>
+        </div>
+
+        <div class="card-inner modal-stack">
+          <div>
+            <strong style="font-size: 14px;">Step 2: Paste Firebase Config (For Live 40-Student Leaderboard &amp; Auctions)</strong>
+            <p class="section-sub">Paste your Firebase Realtime Database JSON config below. Writes are throttled to once every 3 seconds per student.</p>
+          </div>
+          <textarea id="firebaseConfigInput" class="input mono" rows="5" placeholder="{&quot;apiKey&quot;:&quot;...&quot;,&quot;authDomain&quot;:&quot;...&quot;,&quot;databaseURL&quot;:&quot;https://your-project-default-rtdb.firebaseio.com&quot;,&quot;projectId&quot;:&quot;...&quot;}"></textarea>
+          <div id="firebaseStatusMsg" style="font-size: 12px; font-weight: 700;" class="text-pos">✅ Connected! Click "Save Game HTML" below so students inherit this connection automatically.</div>
+          <div class="work-actions">
+            <button class="btn btn-primary btn-sm" onclick="connectFirebaseFromInput()">🔌 Connect Firebase</button>
+            <button class="btn btn-sm" onclick="clearFirebaseConfig()">Clear</button>
+          </div>
+        </div>
+
+        <div class="card-inner">
+          <strong style="font-size: 14px;">Step 3: Export Configured Game File</strong>
+          <p class="section-sub" style="margin-bottom: 10px;">Downloads <code>cashflow_classroom.html</code> with your Teacher Password and Firebase settings permanently saved inside.</p>
+          <button class="btn btn-emerald" style="width: 100%;" onclick="downloadConfiguredHTML()">
+            💾 Save Game HTML (With Password &amp; Firebase Baked In)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: STEP-BY-STEP GUIDE TO HOST & PLAY TOGETHER
+       ====================================================================== -->
+  <div id="hostingGuideModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-blue">Works on iPhone, Huawei MatePad &amp; Laptops</span>
+          <h3>🌐 How to Make All 40 Students Play Together</h3>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('hostingGuideModal')">✕</button>
+      </div>
+      <div class="modal-stack" style="font-size: 13px; color: var(--text-secondary);">
+        <div class="card-inner">
+          <strong class="text-amber">Why sharing the .html file directly didn't work on iPhone/Huawei:</strong>
+          <p style="margin: 4px 0 0;">Mobile devices open downloaded files in a restricted offline viewer (<code>file://</code>) where buttons and live internet sync are blocked. Hosting it on a free <strong>https://</strong> web link fixes mobile devices AND lets everyone join the same live leaderboard!</p>
+        </div>
+        <div class="card-inner">
+          <strong class="text-blue">Step 1 — Create a Free Firebase Database (2 Minutes):</strong>
+          <p style="margin: 4px 0 0;">Go to <strong>console.firebase.google.com</strong> → Create Project → Build → <strong>Realtime Database</strong> → Start in <strong>Test Mode</strong> → Copy your Web App Config and paste it into <strong>⚙️ Teacher Setup &amp; Export</strong> in this game.</p>
+        </div>
+        <div class="card-inner">
+          <strong class="text-emerald">Step 2 — Export &amp; Upload to GitHub Pages (Free Forever):</strong>
+          <p style="margin: 4px 0 0;">1. Click <strong>💾 Save Game HTML</strong> in Teacher Setup.<br>
+          2. Rename the downloaded file to <code>index.html</code>.<br>
+          3. Upload <code>index.html</code> to a free public repository on <strong>github.com</strong> → Settings → Pages → Deploy.<br>
+          4. Share your <code>https://yourname.github.io/cashflow/</code> link and tell all 40 students to enter the same <strong>Room Code</strong> (e.g., <code>ECON101</code>)!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: GAME RULES & GLOSSARY
+       ====================================================================== -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-emerald">Student &amp; Teacher Glossary</span>
+          <h3>📘 How Everything Works</h3>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('helpModal')">✕</button>
+      </div>
+      <div class="modal-stack" style="font-size: 13px; color: var(--text-secondary);">
+        <div class="card-inner">
+          <strong class="text-pos">1. Index Funds vs. Growth Stocks ($X/sh = Price per Share)</strong>
+          <p style="margin: 4px 0 0;"><strong>Index Funds</strong> pay you a cash dividend every single month plus steady ~1.8% monthly growth. <strong>Growth Stocks</strong> pay $0 monthly dividend, but their share price swings up and down so you can buy low and sell high!</p>
+        </div>
+        <div class="card-inner">
+          <strong class="text-blue">2. Real Estate "% Down" &amp; Monthly Inflation</strong>
+          <p style="margin: 4px 0 0;">If a $70,000 Condo says <strong>15% Down ($10,500)</strong>, you only pay $10,500 cash today and the bank lends you the other $59,500 as a mortgage. Every month, property prices inflate by <strong>+2.0% to +3.5%</strong>—go to <strong>💼 My Portfolio</strong> anytime to sell properties and pocket the profit!</p>
+        </div>
+        <div class="card-inner">
+          <strong class="text-amber">3. Live Auctions &amp; Attached Mortgages</strong>
+          <p style="margin: 4px 0 0;">Auctions start around $1,000–$3,000 in Month 1 and increase gently each month. If an auction says <strong>$0 Attached Mortgage</strong>, you own it 100% debt-free. If it includes an attached mortgage, you take over that monthly loan payment along with the rent.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ======================================================================
+       GAME ENGINE & FIREBASE MULTIPLAYER (COMPAT SDK FOR ALL BROWSERS)
+       ====================================================================== -->
+  <script>
+    // Replaced automatically when Teacher clicks "Save Game HTML"
+    var EMBEDDED_FIREBASE_CONFIG = {"apiKey":"AIzaSyARmFiMuAa-Uy1epkxiLEaQECwuS4SPmgk","authDomain":"cash-flow-98f72.firebaseapp.com","databaseURL":"https://cash-flow-98f72-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"cash-flow-98f72"};
+    var EMBEDDED_TEACHER_PASSWORD = "teach2026";
+
+    /* ====================================================================
+       1. SAFE STORAGE HELPER (PREVENTS CRASHES ON iOS / HUAWEI FILE VIEWERS)
+       ==================================================================== */
+    var memoryFallbackStore = {};
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryFallbackStore[key] || null;
+      }
+    }
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        memoryFallbackStore[key] = value;
+      }
+    }
+    function safeRemoveStorage(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        delete memoryFallbackStore[key];
+      }
+    }
+
+    /* ====================================================================
+       2. CATALOGS & CONSTANTS
+       ==================================================================== */
+    var SHIFTS_PER_MONTH = 3;
+    var SHIFT_COOLDOWN_MS = 350;
+    var BID_COOLDOWN_MS = 1500;
+    var FIREBASE_THROTTLE_MS = 3000;
+
+    var CAREERS = [
+      {
+        id: 'analyst',
+        title: 'Junior Financial Analyst',
+        emoji: '📊',
+        cash: 6500,
+        salary: 3600,
+        taxes: 620,
+        living: 1350,
+        debts: [
+          { id: 'd_card', name: 'Credit Card Balance', balance: 2400, monthlyPayment: 110, apr: 21.0 },
+          { id: 'd_student', name: 'Student Loan', balance: 9500, monthlyPayment: 165, apr: 5.8 }
+        ]
+      },
+      {
+        id: 'nurse',
+        title: 'Registered Nurse',
+        emoji: '🩺',
+        cash: 7500,
+        salary: 4200,
+        taxes: 740,
+        living: 1500,
+        debts: [
+          { id: 'd_auto', name: 'Auto Loan', balance: 8500, monthlyPayment: 220, apr: 7.4 }
+        ]
+      },
+      {
+        id: 'mechanic',
+        title: 'Master Auto Technician',
+        emoji: '🔧',
+        cash: 5200,
+        salary: 3300,
+        taxes: 540,
+        living: 1220,
+        debts: [
+          { id: 'd_tools', name: 'Tool Financing Loan', balance: 4800, monthlyPayment: 145, apr: 12.5 }
+        ]
+      },
+      {
+        id: 'teacher',
+        title: 'High School Teacher',
+        emoji: '📚',
+        cash: 6000,
+        salary: 3450,
+        taxes: 560,
+        living: 1300,
+        debts: [
+          { id: 'd_grad', name: 'Grad Credit Loan', balance: 6200, monthlyPayment: 130, apr: 6.2 }
+        ]
+      }
+    ];
+
+    var BASE_STOCKS = [
+      {
+        symbol: 'IDX500',
+        kind: 'Index Fund',
+        name: 'S&P 500 Index Fund',
+        price: 120,
+        dividend: 4,
+        desc: 'Pays $4/mo cash dividend per share + grows steadily ~1.8% per month.'
+      },
+      {
+        symbol: 'REITX',
+        kind: 'Index Fund',
+        name: 'Real Estate Dividend ETF',
+        price: 85,
+        dividend: 5,
+        desc: 'High-yield property index paying $5/mo dividend per share + steady growth.'
+      },
+      {
+        symbol: 'TECHX',
+        kind: 'Growth Stock',
+        name: 'AI & Robotics Growth Stock',
+        price: 150,
+        dividend: 0,
+        desc: 'Pays $0/mo dividend, but price swings -12% to +18%/mo — buy low, sell high!'
+      }
+    ];
+
+    var REAL_ESTATE_CATALOG = [
+      {
+        id: 're_condo',
+        icon: '🏘️',
+        name: 'Starter 2-Bed Condo',
+        basePrice: 68000,
+        downPct: 0.15,
+        mortgageApr: 7.2,
+        baseGrossRent: 1120,
+        baseMaintenance: 230,
+        desc: 'Low 15% down payment with a 7.2% APR mortgage. Ideal first rental property.'
+      },
+      {
+        id: 're_duplex',
+        icon: '🏡',
+        name: 'Suburban Duplex (2 Units)',
+        basePrice: 122000,
+        downPct: 0.20,
+        mortgageApr: 8.1,
+        baseGrossRent: 2050,
+        baseMaintenance: 390,
+        desc: '20% down payment at 8.1% APR. Two tenants generate double rental income.'
+      },
+      {
+        id: 're_fourplex',
+        icon: '🏢',
+        name: '4-Plex Apartment Building',
+        basePrice: 230000,
+        downPct: 0.25,
+        mortgageApr: 8.9,
+        baseGrossRent: 3850,
+        baseMaintenance: 720,
+        desc: '25% down payment at 8.9% APR. Strong multi-unit passive cash flow.'
+      },
+      {
+        id: 're_retail',
+        icon: '🏬',
+        name: 'Neighborhood Retail Strip',
+        basePrice: 400000,
+        downPct: 0.30,
+        mortgageApr: 9.6,
+        baseGrossRent: 6600,
+        baseMaintenance: 1250,
+        desc: '30% down commercial mortgage at 9.6% APR. High monthly store rent.'
+      }
+    ];
+
+    var BUSINESS_CATALOG = [
+      {
+        id: 'biz_vending',
+        icon: '🥤',
+        name: 'Vending Machine Route (8 Units)',
+        basePrice: 6500,
+        downPct: 1.0,
+        mortgageApr: 0,
+        baseGrossRent: 460,
+        baseMaintenance: 115,
+        desc: '100% cash purchase (no loan). Great early cash-flow booster.'
+      },
+      {
+        id: 'biz_ecom',
+        icon: '📦',
+        name: 'Automated E-Commerce Store',
+        basePrice: 14000,
+        downPct: 0.35,
+        mortgageApr: 11.5,
+        baseGrossRent: 980,
+        baseMaintenance: 330,
+        desc: '35% down with 11.5% seller loan. Strong online profit margin.'
+      },
+      {
+        id: 'biz_laundry',
+        icon: '🧺',
+        name: '24/7 Smart Laundromat',
+        basePrice: 56000,
+        downPct: 0.25,
+        mortgageApr: 9.4,
+        baseGrossRent: 1900,
+        baseMaintenance: 600,
+        desc: '25% down business loan at 9.4% APR. Reliable neighborhood demand.'
+      },
+      {
+        id: 'biz_coffee',
+        icon: '☕',
+        name: 'Drive-Thru Coffee Franchise',
+        basePrice: 160000,
+        downPct: 0.20,
+        mortgageApr: 8.7,
+        baseGrossRent: 3720,
+        baseMaintenance: 1260,
+        desc: '20% down franchise loan at 8.7% APR. High daily customer volume.'
+      }
+    ];
+
+    var AUCTION_TEMPLATES = [
+      {
+        icon: '🏠',
+        title: 'Tax-Lien Studio Condo',
+        baseStartBid: 1200,
+        baseValue: 26000,
+        baseCashFlow: 290,
+        attachedMortgage: 0,
+        attachedMonthlyPayment: 0,
+        desc: 'City tax-lien auction! 100% debt-free condo — winner keeps all $290/mo rent.'
+      },
+      {
+        icon: '🚗',
+        title: 'Downtown Parking Lot (12 Spaces)',
+        baseStartBid: 1800,
+        baseValue: 34000,
+        baseCashFlow: 380,
+        attachedMortgage: 0,
+        attachedMonthlyPayment: 0,
+        desc: 'Monthly commuter parking passes with zero attached loan.'
+      },
+      {
+        icon: '🏡',
+        title: 'Foreclosed Corner Townhouse',
+        baseStartBid: 2400,
+        baseValue: 58000,
+        baseCashFlow: 460,
+        attachedMortgage: 28000,
+        attachedMonthlyPayment: 210,
+        desc: 'Includes an assumable $28,000 bank mortgage ($210/mo already subtracted from net cash flow).'
+      },
+      {
+        icon: '🚿',
+        title: 'Self-Serve Car Wash Bay',
+        baseStartBid: 2800,
+        baseValue: 48000,
+        baseCashFlow: 520,
+        attachedMortgage: 0,
+        attachedMonthlyPayment: 0,
+        desc: 'Automated 24-hour wash bay with $0 attached mortgage.'
+      }
+    ];
+
+    var LOAN_TIERS = [
+      {
+        id: 'secured',
+        name: 'Secured Asset Credit Line',
+        apr: 9.5,
+        maxLimit: 15000,
+        badge: '9.5% APR',
+        badgeClass: 'badge-emerald',
+        desc: 'Requires owning at least $10,000 in properties/businesses. Lowest bank borrowing rate (Max $15,000).',
+        requiresAssetValue: 10000
+      },
+      {
+        id: 'standard',
+        name: 'Standard Personal Bank Loan',
+        apr: 15.0,
+        maxLimit: 20000,
+        badge: '15.0% APR',
+        badgeClass: 'badge-blue',
+        desc: 'Unsecured personal loan (Max $20,000). Higher monthly interest — borrow wisely.',
+        requiresAssetValue: 0
+      },
+      {
+        id: 'fastcash',
+        name: 'Emergency Fast Cash Loan',
+        apr: 24.0,
+        maxLimit: 10000,
+        badge: '24.0% APR',
+        badgeClass: 'badge-rose',
+        desc: 'High-cost 24.0% APR loan (Max $10,000). Heavy monthly interest reduces cash flow.',
+        requiresAssetValue: 0
+      }
+    ];
+
+    var SIMULATED_CLASSMATES = [
+      { id: 'sim_1', name: 'Maya Lin (Practice Bot)', career: 'Nurse 🩺', month: 1, passive: 1120, expenses: 2460, cashFlow: 2120, netWorth: 18500, escaped: false, ready: true },
+      { id: 'sim_2', name: 'Devon Brooks (Practice Bot)', career: 'Technician 🔧', month: 1, passive: 680, expenses: 1905, cashFlow: 1535, netWorth: 9400, escaped: false, ready: false }
+    ];
+
+    /* ====================================================================
+       3. STATE & GENTLE AUCTION SCALING
+       ==================================================================== */
+    var teacherPassword = EMBEDDED_TEACHER_PASSWORD || safeGetStorage('cashflow_v4_teacher_pass') || 'teach2026';
+    var teacherUnlocked = false;
+    var soloPracticeMode = false;
+    var lastShiftClickTime = 0;
+    var lastBidClickTime = 0;
+
+    function buildMonthScaledAuction(monthNum, templateIdx) {
+      var m = Math.max(1, monthNum || 1);
+      var idx = (templateIdx || 0) % AUCTION_TEMPLATES.length;
+      var tpl = AUCTION_TEMPLATES[idx];
+      // Gentle increase: Month 1 is $1,200-$2,800; each month adds ~$525 to starting bid
+      var gentleIncrement = (m - 1) * 525;
+      var startBid = Math.round((tpl.baseStartBid + gentleIncrement) / 50) * 50;
+      var scaleMult = 1 + (m - 1) * 0.045;
+      var marketValue = Math.round((tpl.baseValue * scaleMult) / 500) * 500;
+      var netCashFlow = Math.round(tpl.baseCashFlow * (1 + (m - 1) * 0.03));
+      var attachedMort = Math.round((tpl.attachedMortgage * scaleMult) / 500) * 500;
+      var attachedPay = Math.round(tpl.attachedMonthlyPayment * (1 + (m - 1) * 0.03));
+
+      return {
+        icon: tpl.icon,
+        title: tpl.title,
+        desc: tpl.desc,
+        marketValue: marketValue,
+        startBid: startBid,
+        cashFlow: netCashFlow,
+        attachedMortgage: attachedMort,
+        attachedMonthlyPayment: attachedPay,
+        highestBid: startBid,
+        highestBidderId: null,
+        highestBidderName: null,
+        isOpen: true
+      };
+    }
+
+    var roomState = {
+      currentMonth: 1,
+      auctionIndex: 0,
+      auction: buildMonthScaledAuction(1, 0)
+    };
+
+    var fbApp = null;
+    var fbDb = null;
+    var fbConnected = false;
+    var fbPlayersRef = null;
+    var fbGameStateRef = null;
+    var livePlayersMap = {};
+    var lastFirebaseWriteTime = 0;
+    var pendingWriteTimer = null;
+
+    function fmt(num) {
+      var n = Number.isFinite(num) ? Math.round(num) : 0;
+      var sign = n < 0 ? '-' : '';
+      return sign + '$' + Math.abs(n).toLocaleString('en-US');
+    }
+
+    function showToast(msg, type) {
+      var wrap = document.getElementById('toastContainer');
+      if (!wrap) return;
+      var div = document.createElement('div');
+      div.className = 'toast ' + (type || 'info');
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(function () {
+        if (div.parentNode) div.parentNode.removeChild(div);
+      }, 3200);
+    }
+
+    function createPlayerId() {
+      return 'stu_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function initGameState(studentName, roomCode, career) {
+      return {
+        playerId: createPlayerId(),
+        playerName: (studentName || '').trim() || 'Student_' + Math.floor(100 + Math.random() * 899),
+        roomCode: ((roomCode || '').trim() || 'ECON101').toUpperCase(),
+        career: career,
+        month: roomState.currentMonth || 1,
+        inflationIndex: 1.0,
+        lastMonthInflationPct: 0,
+        shiftsCompleted: 0,
+        overtimeUsedThisMonth: false,
+        isReadyForNextMonth: false,
+        pendingStressExpense: 0,
+        cash: career.cash,
+        salary: career.salary,
+        taxes: career.taxes,
+        living: career.living,
+        debts: JSON.parse(JSON.stringify(career.debts)),
+        bankLoans: [],
+        assets: [],
+        stocks: BASE_STOCKS.map(function (s) {
+          return Object.assign({}, s, { shares: 0, avgCost: 0 });
+        }),
+        marketLabel: 'Steady Growth 🌤️',
+        hasWon: false,
+        logs: []
+      };
+    }
+
+    var state = initGameState('Alex Rivera', 'ECON101', CAREERS[0]);
+    state.logs.push({ text: 'Joined Room ECON101 as ' + state.career.title + ' with ' + fmt(state.cash) + ' cash.', type: 'info' });
+
+    function addLog(text, type) {
+      state.logs.unshift({ text: 'M' + state.month + ': ' + text, type: type || 'info' });
+      if (state.logs.length > 40) state.logs.pop();
+    }
+
+    function calcMonthlyMortgagePayment(principal, apr) {
+      if (!principal || principal <= 0 || !apr) return 0;
+      var r = (apr / 100) / 12;
+      var n = 360;
+      return Math.round((principal * r) / (1 - Math.pow(1 + r, -n)));
+    }
+
+    function getInflatedCatalogDeal(item) {
+      var mult = state.inflationIndex || 1.0;
+      var currentPrice = Math.round((item.basePrice * mult) / 100) * 100;
+      var downPayment = Math.round((currentPrice * item.downPct) / 50) * 50;
+      var mortgagePrincipal = Math.max(0, currentPrice - downPayment);
+      var mortgagePayment = calcMonthlyMortgagePayment(mortgagePrincipal, item.mortgageApr);
+      var grossRent = Math.round(item.baseGrossRent * (1 + (mult - 1) * 0.75));
+      var maintenance = Math.round(item.baseMaintenance * (1 + (mult - 1) * 0.75));
+      var totalMonthlyCost = mortgagePayment + maintenance;
+      var netCashFlow = grossRent - totalMonthlyCost;
+      return Object.assign({}, item, {
+        currentPrice: currentPrice,
+        downPayment: downPayment,
+        mortgagePrincipal: mortgagePrincipal,
+        mortgagePayment: mortgagePayment,
+        grossRent: grossRent,
+        maintenance: maintenance,
+        totalMonthlyCost: totalMonthlyCost,
+        netCashFlow: netCashFlow
+      });
+    }
+
+    function getEarnedSalary() {
+      return Math.round(state.salary * (state.shiftsCompleted / SHIFTS_PER_MONTH));
+    }
+
+    function getPassiveIncome() {
+      var assetCF = state.assets.reduce(function (sum, a) { return sum + (a.cashFlow || 0); }, 0);
+      var divCF = state.stocks.reduce(function (sum, s) { return sum + (s.shares * s.dividend); }, 0);
+      return assetCF + divCF;
+    }
+
+    function getTotalIncome() {
+      return getEarnedSalary() + getPassiveIncome();
+    }
+
+    function getBankLoanMonthlyPayment(loan) {
+      var interest = Math.round((loan.balance * (loan.apr / 100)) / 12);
+      var principalPart = Math.round(loan.balance * 0.02);
+      return interest + principalPart;
+    }
+
+    function getDebtService() {
+      var consumerPayments = state.debts.reduce(function (sum, d) { return sum + (d.monthlyPayment || 0); }, 0);
+      var bankLoanPayments = state.bankLoans.reduce(function (sum, l) { return sum + getBankLoanMonthlyPayment(l); }, 0);
+      var assetMortgages = state.assets.reduce(function (sum, a) { return sum + (a.mortgagePayment || 0); }, 0);
+      return consumerPayments + bankLoanPayments + assetMortgages;
+    }
+
+    function getTotalExpenses() {
+      return state.taxes + state.living + getDebtService() + (state.pendingStressExpense || 0);
+    }
+
+    function getMonthlyCashFlow() {
+      return getTotalIncome() - getTotalExpenses();
+    }
+
+    function getAssetsTotal() {
+      var ownedVal = state.assets.reduce(function (sum, a) { return sum + (a.value || 0); }, 0);
+      var stockVal = state.stocks.reduce(function (sum, s) { return sum + (s.shares * s.price); }, 0);
+      return Math.max(0, state.cash) + ownedVal + stockVal;
+    }
+
+    function getLiabilitiesTotal() {
+      var consumerDebt = state.debts.reduce(function (sum, d) { return sum + (d.balance || 0); }, 0);
+      var bankDebt = state.bankLoans.reduce(function (sum, l) { return sum + (l.balance || 0); }, 0);
+      var propMortgages = state.assets.reduce(function (sum, a) { return sum + (a.mortgagePrincipal || 0); }, 0);
+      var cashDeficit = state.cash < 0 ? Math.abs(state.cash) : 0;
+      return consumerDebt + bankDebt + propMortgages + cashDeficit;
+    }
+
+    function getNetWorth() {
+      return getAssetsTotal() - getLiabilitiesTotal();
+    }
+
+    function checkEscapeCondition() {
+      if (!state.hasWon && getPassiveIncome() > getTotalExpenses()) {
+        state.hasWon = true;
+        addLog('🏆 ESCAPED THE RAT RACE in Month ' + state.month + '! Passive Income > Expenses.', 'pos');
+        showToast('🏆 Congratulations! Passive Income > Total Expenses!', 'pos');
+      }
+    }
+
+    /* ====================================================================
+       4. FIREBASE REALTIME MULTIPLAYER (COMPAT SDK + SPAM THROTTLE)
+       ==================================================================== */
+    function buildCompactLeaderboardPayload() {
+      var passive = getPassiveIncome();
+      var expenses = getTotalExpenses();
+      var ratio = Math.min(999, Math.round((passive / Math.max(1, expenses)) * 100));
+      return {
+        n: state.playerName.slice(0, 20),
+        c: state.career.title.split(' ').pop() + ' ' + state.career.emoji,
+        m: state.month,
+        p: Math.round(passive),
+        e: Math.round(expenses),
+        r: ratio,
+        cf: Math.round(getMonthlyCashFlow()),
+        nw: Math.round(getNetWorth()),
+        w: state.hasWon ? 1 : 0,
+        rdy: state.isReadyForNextMonth ? 1 : 0,
+        t: Date.now()
+      };
+    }
+
+    function flushLeaderboardWrite() {
+      if (!fbConnected || !fbDb || !state) return;
+      lastFirebaseWriteTime = Date.now();
+      var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+      fbDb.ref('rooms/' + cleanRoom + '/players/' + state.playerId)
+        .set(buildCompactLeaderboardPayload())
+        .catch(function () {});
+    }
+
+    function scheduleLeaderboardSync(forceImmediate) {
+      if (!fbConnected || !fbDb || !state) return;
+      if (forceImmediate) {
+        if (pendingWriteTimer) {
+          clearTimeout(pendingWriteTimer);
+          pendingWriteTimer = null;
+        }
+        flushLeaderboardWrite();
+        return;
+      }
+      var elapsed = Date.now() - lastFirebaseWriteTime;
+      if (elapsed >= FIREBASE_THROTTLE_MS) {
+        flushLeaderboardWrite();
+      } else if (!pendingWriteTimer) {
+        pendingWriteTimer = setTimeout(function () {
+          pendingWriteTimer = null;
+          flushLeaderboardWrite();
+        }, FIREBASE_THROTTLE_MS - elapsed);
+      }
+    }
+
+    function subscribeToRoom(roomCode) {
+      if (!fbConnected || !fbDb) return;
+      if (fbPlayersRef) fbPlayersRef.off();
+      if (fbGameStateRef) fbGameStateRef.off();
+
+      var cleanRoom = (roomCode || 'ECON101').replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+      fbPlayersRef = fbDb.ref('rooms/' + cleanRoom + '/players');
+      fbPlayersRef.on('value', function (snap) {
+        livePlayersMap = snap.val() || {};
+        renderLeaderboard();
+        updateReadyCounters();
+      });
+
+      fbGameStateRef = fbDb.ref('rooms/' + cleanRoom + '/gameState');
+      fbGameStateRef.on('value', function (snap) {
+        var remote = snap.val();
+        if (!remote) {
+          fbGameStateRef.set(roomState).catch(function () {});
+          return;
+        }
+        roomState = {
+          currentMonth: remote.currentMonth || 1,
+          auctionIndex: remote.auctionIndex || 0,
+          auction: remote.auction || roomState.auction
+        };
+
+        if (roomState.currentMonth === 1 && state.month > 1) {
+          state = initGameState(state.playerName, state.roomCode, state.career);
+          addLog('🔄 Teacher reset the class to Month 1.', 'warn');
+          showToast('🔄 Teacher reset the class to Month 1!', 'warn');
+          renderAll();
+          return;
+        }
+
+        if (roomState.currentMonth > state.month) {
+          while (state.month < roomState.currentMonth) {
+            processMonthlyTurnRollover();
+          }
+          renderAll();
+        } else {
+          renderAuctionTab();
+          updateTeacherBanner();
+        }
+      });
+    }
+
+    function connectFirebaseConfig(cfg) {
+      try {
+        if (!cfg || !cfg.databaseURL || typeof firebase === 'undefined') {
+          throw new Error('Firebase SDK or databaseURL missing.');
+        }
+        if (!firebase.apps.length) {
+          fbApp = firebase.initializeApp(cfg);
+        } else {
+          fbApp = firebase.app();
+        }
+        fbDb = firebase.database();
+        fbConnected = true;
+        safeSetStorage('cashflow_v4_fb_config', JSON.stringify(cfg));
+        var badge = document.getElementById('connectionBadge');
+        badge.textContent = 'Live Classroom Sync';
+        badge.className = 'badge badge-emerald';
+        document.getElementById('leaderboardOfflineNotice').classList.add('hidden');
+        subscribeToRoom(state.roomCode);
+        scheduleLeaderboardSync(true);
+        return true;
+      } catch (err) {
+        fbConnected = false;
+        var badge2 = document.getElementById('connectionBadge');
+        badge2.textContent = 'Local Practice Mode';
+        badge2.className = 'badge badge-amber';
+        document.getElementById('leaderboardOfflineNotice').classList.remove('hidden');
+        return false;
+      }
+    }
+
+    /* ====================================================================
+       5. STUDENT ACTIONS (WORK, MARKETPLACE, SELLING, LOANS, AUCTIONS)
+       ==================================================================== */
+    function applyStudentProfile() {
+      var nameVal = document.getElementById('studentNameInput').value;
+      var roomVal = document.getElementById('roomCodeInput').value;
+      var careerId = document.getElementById('careerSelect').value;
+      var career = CAREERS.find(function (c) { return c.id === careerId; }) || CAREERS[0];
+
+      state = initGameState(nameVal, roomVal, career);
+      addLog('Joined Room ' + state.roomCode + ' as ' + career.title + '.', 'info');
+      showToast('🚀 Joined Room ' + state.roomCode + ' as ' + career.title, 'pos');
+
+      if (fbConnected) {
+        subscribeToRoom(state.roomCode);
+        scheduleLeaderboardSync(true);
+      }
+      renderAll();
+    }
+
+    function performWorkShift() {
+      if (state.shiftsCompleted >= SHIFTS_PER_MONTH) return;
+      var now = Date.now();
+      if (now - lastShiftClickTime < SHIFT_COOLDOWN_MS) return;
+      lastShiftClickTime = now;
+      state.shiftsCompleted += 1;
+
+      var perShift = Math.round(state.salary / SHIFTS_PER_MONTH);
+      if (state.shiftsCompleted === SHIFTS_PER_MONTH) {
+        state.isReadyForNextMonth = true;
+        addLog('Completed all 3 shifts (' + fmt(state.salary) + ' paycheck unlocked). Marked Ready!', 'pos');
+        showToast('✅ All 3 shifts done! Marked Ready for next month.', 'pos');
+        scheduleLeaderboardSync(false);
+      } else {
+        addLog('Completed Work Shift ' + state.shiftsCompleted + '/3 (+' + fmt(perShift) + ').', 'info');
+        showToast('💼 Shift ' + state.shiftsCompleted + '/3 completed!', 'info');
+      }
+      renderAll();
+    }
+
+    function performOvertime() {
+      if (state.overtimeUsedThisMonth) return;
+      state.overtimeUsedThisMonth = true;
+      var bonus = Math.round(state.salary * 0.15);
+      state.cash += bonus;
+      state.pendingStressExpense += 65;
+      addLog('Side Hustle earned +' + fmt(bonus) + ' cash (+$65 stress cost this month).', 'info');
+      showToast('⚡ Side Hustle +' + fmt(bonus) + ' cash (+$65 expense)', 'warn');
+      renderAll();
+    }
+
+    function toggleStudentReady() {
+      state.isReadyForNextMonth = !state.isReadyForNextMonth;
+      showToast(state.isReadyForNextMonth ? '✅ Marked Ready for Next Month!' : '✋ Unmarked Ready status.', 'info');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function updateMarketPrices() {
+      var roll = Math.random();
+      var indexMult = 1.018; // Index funds grow steadily ~1.8%/mo
+      var growthMult = 1.0;
+
+      if (roll < 0.28) {
+        state.marketLabel = 'Tech Bull Surge 🚀';
+        growthMult = 1.10 + Math.random() * 0.08;
+      } else if (roll > 0.72) {
+        state.marketLabel = 'Tech Pullback 📉';
+        growthMult = 0.88 + Math.random() * 0.06;
+      } else {
+        state.marketLabel = 'Steady Growth 🌤️';
+        growthMult = 1.01 + Math.random() * 0.03;
+      }
+
+      state.stocks.forEach(function (s) {
+        if (s.kind === 'Index Fund') {
+          s.price = Math.max(20, Math.round(s.price * indexMult));
+        } else {
+          s.price = Math.max(25, Math.round(s.price * growthMult));
+        }
+      });
+    }
+
+    function processMonthlyTurnRollover() {
+      if (roomState.auction && roomState.auction.isOpen && roomState.auction.highestBidderId === state.playerId) {
+        awardAuctionToLocalStudent(roomState.auction);
+      }
+
+      var ratio = state.shiftsCompleted / SHIFTS_PER_MONTH;
+      var earnedSal = Math.round(state.salary * ratio);
+      var passive = getPassiveIncome();
+      var expenses = getTotalExpenses();
+      var netCF = (earnedSal + passive) - expenses;
+
+      state.cash += netCF;
+      state.month += 1;
+      state.shiftsCompleted = 0;
+      state.overtimeUsedThisMonth = false;
+      state.isReadyForNextMonth = false;
+      state.pendingStressExpense = 0;
+
+      // Monthly inflation: +2.0% to +3.5% on property/business values, +0.8% on living expenses
+      var infRate = 0.020 + Math.random() * 0.015;
+      state.lastMonthInflationPct = Number((infRate * 100).toFixed(1));
+      state.inflationIndex = Number((state.inflationIndex * (1 + infRate)).toFixed(4));
+      state.living = Math.round(state.living * 1.008);
+
+      state.assets.forEach(function (a) {
+        a.value = Math.round(a.value * (1 + infRate));
+        if (a.mortgagePrincipal > 0) {
+          a.mortgagePrincipal = Math.max(0, Math.round(a.mortgagePrincipal * 0.996));
+        }
+        if (state.month % 2 === 0) {
+          a.cashFlow = Math.round(a.cashFlow * 1.015);
+        }
+      });
+
+      updateMarketPrices();
+      addLog(
+        'Month ' + state.month + ': Net cash flow ' + (netCF >= 0 ? '+' : '') + fmt(netCF) +
+        ' • Property Inflation +' + state.lastMonthInflationPct + '%.',
+        netCF >= 0 ? 'pos' : 'neg'
+      );
+      checkEscapeCondition();
+      scheduleLeaderboardSync(false);
+    }
+
+    function soloAdvanceMonth() {
+      if (!soloPracticeMode) return;
+      var nextM = state.month + 1;
+      var nextIdx = ((roomState.auctionIndex || 0) + 1) % AUCTION_TEMPLATES.length;
+      roomState.currentMonth = nextM;
+      roomState.auctionIndex = nextIdx;
+      roomState.auction = buildMonthScaledAuction(nextM, nextIdx);
+      processMonthlyTurnRollover();
+      showToast('⏭️ Solo-advanced to Month ' + state.month, 'info');
+      renderAll();
+    }
+
+    function buyStock(idx, qty) {
+      var s = state.stocks[idx];
+      if (!s || qty < 1) return;
+      var cost = s.price * qty;
+      if (state.cash < cost) return;
+      var prevTotalCost = (s.avgCost || s.price) * s.shares;
+      state.cash -= cost;
+      s.shares += qty;
+      s.avgCost = Math.round((prevTotalCost + cost) / s.shares);
+      addLog('Bought ' + qty + ' sh of ' + s.symbol + ' at ' + fmt(s.price) + '/sh.', 'pos');
+      showToast('📈 Bought ' + qty + ' ' + s.symbol, 'pos');
+      checkEscapeCondition();
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function sellStock(idx, qty) {
+      var s = state.stocks[idx];
+      if (!s || qty < 1 || s.shares < qty) return;
+      var proceeds = s.price * qty;
+      state.cash += proceeds;
+      s.shares -= qty;
+      if (s.shares === 0) s.avgCost = 0;
+      addLog('Sold ' + qty + ' sh of ' + s.symbol + ' for ' + fmt(proceeds) + '.', 'pos');
+      showToast('💵 Sold ' + qty + ' ' + s.symbol + ' (+' + fmt(proceeds) + ')', 'pos');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function buyCatalogAsset(type, itemId) {
+      var catalog = type === 'realestate' ? REAL_ESTATE_CATALOG : BUSINESS_CATALOG;
+      var base = catalog.find(function (x) { return x.id === itemId; });
+      if (!base) return;
+      var deal = getInflatedCatalogDeal(base);
+      if (state.cash < deal.downPayment) return;
+
+      state.cash -= deal.downPayment;
+      state.assets.push({
+        uid: 'ast_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        catalogId: deal.id,
+        name: deal.name,
+        category: type === 'realestate' ? 'Real Estate' : 'Business',
+        purchasePrice: deal.currentPrice,
+        value: deal.currentPrice,
+        mortgagePrincipal: deal.mortgagePrincipal,
+        mortgageApr: deal.mortgageApr,
+        mortgagePayment: deal.mortgagePayment,
+        cashFlow: deal.netCashFlow
+      });
+
+      addLog(
+        'Bought ' + deal.name + ' (' + fmt(deal.downPayment) + ' down, ' +
+        (deal.netCashFlow >= 0 ? '+' : '') + fmt(deal.netCashFlow) + '/mo).',
+        'pos'
+      );
+      showToast('🎉 Acquired ' + deal.name + '! View in My Portfolio.', 'pos');
+      checkEscapeCondition();
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function sellOwnedAsset(uid) {
+      var idx = state.assets.findIndex(function (a) { return a.uid === uid; });
+      if (idx === -1) return;
+      var asset = state.assets[idx];
+      var equityCash = asset.value - (asset.mortgagePrincipal || 0);
+      var gain = asset.value - (asset.purchasePrice || asset.value);
+      state.cash += equityCash;
+      state.assets.splice(idx, 1);
+      addLog('Sold ' + asset.name + ' for ' + fmt(equityCash) + ' net cash (Inflation Gain: ' + (gain >= 0 ? '+' : '') + fmt(gain) + ').', 'pos');
+      showToast('🏷️ Sold ' + asset.name + ' for ' + fmt(equityCash) + '!', 'pos');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function takeBankLoan(tierId, amount) {
+      var tier = LOAN_TIERS.find(function (t) { return t.id === tierId; });
+      if (!tier) return;
+      var ownedVal = state.assets.reduce(function (s, a) { return s + (a.value || 0); }, 0);
+      if (tier.requiresAssetValue > 0 && ownedVal < tier.requiresAssetValue) {
+        showToast('Requires ' + fmt(tier.requiresAssetValue) + '+ in owned assets!', 'warn');
+        return;
+      }
+      var existing = state.bankLoans.find(function (l) { return l.tierId === tierId; });
+      var currentBal = existing ? existing.balance : 0;
+      if (currentBal + amount > tier.maxLimit) {
+        showToast('Max limit for ' + tier.name + ' is ' + fmt(tier.maxLimit) + '.', 'warn');
+        return;
+      }
+      if (existing) {
+        existing.balance += amount;
+      } else {
+        state.bankLoans.push({
+          tierId: tier.id,
+          tierName: tier.name,
+          apr: tier.apr,
+          balance: amount
+        });
+      }
+      state.cash += amount;
+      addLog('Borrowed ' + fmt(amount) + ' via ' + tier.name + ' (' + tier.apr + '% APR).', 'warn');
+      showToast('🏛️ Borrowed ' + fmt(amount) + ' at ' + tier.apr + '% APR', 'info');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function payOffBankLoan(tierId) {
+      var idx = state.bankLoans.findIndex(function (l) { return l.tierId === tierId; });
+      if (idx === -1) return;
+      var loan = state.bankLoans[idx];
+      if (state.cash < loan.balance) return;
+      state.cash -= loan.balance;
+      state.bankLoans.splice(idx, 1);
+      addLog('Paid off ' + loan.tierName + ' (' + fmt(loan.balance) + ')!', 'pos');
+      showToast('✅ Paid off ' + loan.tierName + '!', 'pos');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function payOffConsumerDebt(debtId) {
+      var idx = state.debts.findIndex(function (d) { return d.id === debtId; });
+      if (idx === -1) return;
+      var debt = state.debts[idx];
+      if (state.cash < debt.balance) return;
+      state.cash -= debt.balance;
+      state.debts.splice(idx, 1);
+      addLog('Paid off ' + debt.name + ' (' + fmt(debt.balance) + ')!', 'pos');
+      showToast('✅ Paid off ' + debt.name + '!', 'pos');
+      scheduleLeaderboardSync(false);
+      renderAll();
+    }
+
+    function placeAuctionBidAmount(bidAmount) {
+      var now = Date.now();
+      if (now - lastBidClickTime < BID_COOLDOWN_MS) {
+        showToast('Please wait 1.5s between bids.', 'warn');
+        return;
+      }
+      var auc = roomState.auction;
+      if (!auc || !auc.isOpen) {
+        showToast('Auction is closed.', 'warn');
+        return;
+      }
+      var minValid = (auc.highestBid || auc.startBid) + 50;
+      if (!Number.isFinite(bidAmount) || bidAmount < minValid) {
+        showToast('Your bid must be at least ' + fmt(minValid) + '!', 'warn');
+        return;
+      }
+      if (state.cash < bidAmount) {
+        showToast('You need ' + fmt(bidAmount) + ' cash on hand to place this bid!', 'neg');
+        return;
+      }
+
+      lastBidClickTime = now;
+      roomState.auction = Object.assign({}, auc, {
+        highestBid: Math.round(bidAmount),
+        highestBidderId: state.playerId,
+        highestBidderName: state.playerName
+      });
+
+      addLog('Bid ' + fmt(bidAmount) + ' on ' + auc.title + '.', 'info');
+      showToast('🔨 You are the high bidder at ' + fmt(bidAmount) + '!', 'pos');
+
+      if (fbConnected && fbDb) {
+        var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+        fbDb.ref('rooms/' + cleanRoom + '/gameState/auction').set(roomState.auction).catch(function () {});
+      }
+      renderAuctionTab();
+    }
+
+    function submitCustomAuctionBid() {
+      var rawVal = Number(document.getElementById('customBidInput').value);
+      placeAuctionBidAmount(rawVal);
+    }
+
+    function placeQuickAuctionBid(inc) {
+      var auc = roomState.auction;
+      if (!auc) return;
+      var cur = auc.highestBid || auc.startBid;
+      placeAuctionBidAmount(cur + inc);
+    }
+
+    function awardAuctionToLocalStudent(auc) {
+      if (!auc || auc.highestBidderId !== state.playerId) return;
+      var paid = Math.min(state.cash, auc.highestBid);
+      state.cash -= paid;
+      state.assets.push({
+        uid: 'auc_' + Date.now(),
+        catalogId: 'auction',
+        name: '🏆 ' + auc.title,
+        category: 'Auction Property',
+        purchasePrice: paid,
+        value: auc.marketValue,
+        mortgagePrincipal: auc.attachedMortgage || 0,
+        mortgageApr: auc.attachedMortgage > 0 ? 7.5 : 0,
+        mortgagePayment: auc.attachedMonthlyPayment || 0,
+        cashFlow: auc.cashFlow
+      });
+      addLog('🏆 Won Auction: ' + auc.title + ' for ' + fmt(paid) + ' (+' + fmt(auc.cashFlow) + '/mo)!', 'pos');
+      showToast('🏆 You won ' + auc.title + '!', 'pos');
+      checkEscapeCondition();
+    }
+
+    /* ====================================================================
+       6. TEACHER CONTROL PANEL & SETUP/EXPORT
+       ==================================================================== */
+    function openTeacherControlPanel() {
+      document.getElementById('teacherPinError').textContent = '';
+      if (teacherUnlocked) {
+        document.getElementById('teacherPinGate').classList.add('hidden');
+        document.getElementById('teacherUnlockedBody').classList.remove('hidden');
+        refreshTeacherPanelStats();
+      } else {
+        document.getElementById('teacherPinGate').classList.remove('hidden');
+        document.getElementById('teacherUnlockedBody').classList.add('hidden');
+      }
+      openModal('teacherModal');
+    }
+
+    function unlockTeacherPanel() {
+      var val = document.getElementById('teacherPinInput').value.trim();
+      if (val === teacherPassword) {
+        teacherUnlocked = true;
+        document.getElementById('teacherPinGate').classList.add('hidden');
+        document.getElementById('teacherUnlockedBody').classList.remove('hidden');
+        refreshTeacherPanelStats();
+        showToast('🎓 Teacher Panel unlocked!', 'pos');
+      } else {
+        document.getElementById('teacherPinError').textContent = 'Incorrect Teacher Password.';
+      }
+    }
+
+    function refreshTeacherPanelStats() {
+      document.getElementById('tcRoomCode').textContent = state.roomCode;
+      document.getElementById('tcCurrentMonth').textContent = roomState.currentMonth;
+      var players = Object.values(livePlayersMap);
+      var total = players.length || 1;
+      var ready = players.length > 0
+        ? players.filter(function (p) { return p.rdy === 1; }).length
+        : (state.isReadyForNextMonth ? 1 : 0);
+      document.getElementById('tcReadyCount').textContent = ready + ' / ' + total;
+      var auc = roomState.auction;
+      document.getElementById('tcAuctionStatus').textContent = auc
+        ? 'Current Lot: ' + auc.title + ' — High Bid ' + fmt(auc.highestBid) + ' (' + (auc.highestBidderName || 'No bids') + ')'
+        : 'No auction active';
+    }
+
+    function teacherAdvanceClassMonth() {
+      var nextMonth = (roomState.currentMonth || 1) + 1;
+      var nextIdx = ((roomState.auctionIndex || 0) + 1) % AUCTION_TEMPLATES.length;
+      var updated = {
+        currentMonth: nextMonth,
+        auctionIndex: nextIdx,
+        auction: buildMonthScaledAuction(nextMonth, nextIdx)
+      };
+      roomState = updated;
+      if (fbConnected && fbDb) {
+        var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+        fbDb.ref('rooms/' + cleanRoom + '/gameState').set(updated);
+      } else {
+        processMonthlyTurnRollover();
+        renderAll();
+      }
+      refreshTeacherPanelStats();
+      showToast('🎓 Class advanced to Month ' + nextMonth + '!', 'pos');
+    }
+
+    function teacherCloseAndAwardAuction() {
+      if (!roomState.auction || !roomState.auction.isOpen) return;
+      roomState.auction.isOpen = false;
+      if (roomState.auction.highestBidderId === state.playerId) {
+        awardAuctionToLocalStudent(roomState.auction);
+        renderAll();
+      }
+      if (fbConnected && fbDb) {
+        var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+        fbDb.ref('rooms/' + cleanRoom + '/gameState/auction').set(roomState.auction);
+      }
+      refreshTeacherPanelStats();
+      renderAuctionTab();
+      showToast('🏆 Auction closed & winner processed!', 'pos');
+    }
+
+    function teacherLaunchNewAuction() {
+      var nextIdx = ((roomState.auctionIndex || 0) + 1) % AUCTION_TEMPLATES.length;
+      roomState.auctionIndex = nextIdx;
+      roomState.auction = buildMonthScaledAuction(roomState.currentMonth || 1, nextIdx);
+      if (fbConnected && fbDb) {
+        var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+        fbDb.ref('rooms/' + cleanRoom + '/gameState').set(roomState);
+      }
+      refreshTeacherPanelStats();
+      renderAuctionTab();
+      showToast('✨ New auction launched: ' + roomState.auction.title, 'pos');
+    }
+
+    function teacherResetClassRoom() {
+      var fresh = {
+        currentMonth: 1,
+        auctionIndex: 0,
+        auction: buildMonthScaledAuction(1, 0)
+      };
+      roomState = fresh;
+      if (fbConnected && fbDb) {
+        var cleanRoom = state.roomCode.replace(/[^A-Z0-9_-]/gi, '').toUpperCase() || 'ECON101';
+        fbDb.ref('rooms/' + cleanRoom + '/players').set(null);
+        fbDb.ref('rooms/' + cleanRoom + '/gameState').set(fresh);
+      }
+      state = initGameState(state.playerName, state.roomCode, state.career);
+      addLog('Reset to Month 1.', 'warn');
+      refreshTeacherPanelStats();
+      renderAll();
+      showToast('🔄 Class reset to Month 1!', 'warn');
+    }
+
+    function toggleSoloPracticeMode() {
+      soloPracticeMode = !soloPracticeMode;
+      var btn = document.getElementById('toggleSoloBtn');
+      var soloEl = document.getElementById('soloAdvanceBtn');
+      if (soloPracticeMode) {
+        btn.textContent = 'Disable Solo Advance Button';
+        soloEl.classList.remove('hidden');
+        showToast('🧪 Solo Next Month button enabled', 'info');
+      } else {
+        btn.textContent = 'Enable Solo Advance Button';
+        soloEl.classList.add('hidden');
+        showToast('Solo Next Month button hidden', 'info');
+      }
+    }
+
+    function openTeacherSetupModal() {
+      var savedFb = safeGetStorage('cashflow_v4_fb_config');
+      if (savedFb && !document.getElementById('firebaseConfigInput').value) {
+        document.getElementById('firebaseConfigInput').value = savedFb;
+      }
+      document.getElementById('setupTeacherPasswordInput').value = teacherPassword;
+      document.getElementById('setupPassStatus').textContent = '';
+      document.getElementById('firebaseStatusMsg').textContent = '';
+      openModal('setupExportModal');
+    }
+
+    function saveSetupTeacherPassword() {
+      var val = document.getElementById('setupTeacherPasswordInput').value.trim();
+      if (val.length < 4) {
+        showToast('Password must be at least 4 characters.', 'warn');
+        return;
+      }
+      teacherPassword = val;
+      safeSetStorage('cashflow_v4_teacher_pass', val);
+      document.getElementById('setupPassStatus').textContent = '✅ Teacher Password saved! Remember to click "Save Game HTML" below so it stays inside your exported file.';
+      showToast('🔐 Teacher Password saved!', 'pos');
+    }
+
+    function connectFirebaseFromInput() {
+      var raw = document.getElementById('firebaseConfigInput').value.trim();
+      var statusEl = document.getElementById('firebaseStatusMsg');
+      try {
+        var parsed = JSON.parse(raw);
+        var ok = connectFirebaseConfig(parsed);
+        if (ok) {
+          statusEl.className = 'text-pos';
+          statusEl.textContent = '✅ Connected! Click "Save Game HTML" below so students inherit this connection automatically.';
+          showToast('🔌 Connected to Firebase!', 'pos');
+        } else {
+          statusEl.className = 'text-neg';
+          statusEl.textContent = '❌ Invalid Firebase config (missing databaseURL).';
+        }
+      } catch (e) {
+        statusEl.className = 'text-neg';
+        statusEl.textContent = '❌ Please paste valid JSON with double quotes around keys.';
+      }
+    }
+
+    function clearFirebaseConfig() {
+      safeRemoveStorage('cashflow_v4_fb_config');
+      document.getElementById('firebaseConfigInput').value = '';
+      fbConnected = false;
+      var badge = document.getElementById('connectionBadge');
+      badge.textContent = 'Local Practice Mode';
+      badge.className = 'badge badge-amber';
+      document.getElementById('leaderboardOfflineNotice').classList.remove('hidden');
+      showToast('Cleared Firebase config.', 'info');
+    }
+
+    function downloadConfiguredHTML() {
+      var cfgToEmbed = EMBEDDED_FIREBASE_CONFIG;
+      var savedRaw = safeGetStorage('cashflow_v4_fb_config');
+      if (savedRaw) {
+        try {
+          cfgToEmbed = JSON.parse(savedRaw);
+        } catch (e) {}
+      }
+      var htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      htmlDoc = htmlDoc.replace(
+        /var EMBEDDED_FIREBASE_CONFIG = [^;]+;/,
+        'var EMBEDDED_FIREBASE_CONFIG = ' + (cfgToEmbed ? JSON.stringify(cfgToEmbed) : 'null') + ';'
+      );
+      htmlDoc = htmlDoc.replace(
+        /var EMBEDDED_TEACHER_PASSWORD = [^;]+;/,
+        'var EMBEDDED_TEACHER_PASSWORD = ' + JSON.stringify(teacherPassword) + ';'
+      );
+      var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'cashflow_classroom.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 Downloaded cashflow_classroom.html!', 'pos');
+    }
+
+    /* ====================================================================
+       7. RENDERERS
+       ==================================================================== */
+    function switchTab(tabName) {
+      ['marketplace', 'statements', 'auction', 'bank', 'leaderboard'].forEach(function (t) {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tabName);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'leaderboard') renderLeaderboard();
+      if (tabName === 'auction') renderAuctionTab();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function updateTeacherBanner() {
+      document.getElementById('teacherPacingText').textContent =
+        'Month ' + state.month + ' in Progress — Waiting for Teacher to advance the class to Month ' + (state.month + 1) + '...';
+    }
+
+    function updateReadyCounters() {
+      var players = Object.values(livePlayersMap);
+      var total = players.length || 1;
+      var ready = players.length > 0
+        ? players.filter(function (p) { return p.rdy === 1; }).length
+        : (state.isReadyForNextMonth ? 1 : 0);
+      document.getElementById('classReadySummary').textContent = 'Class Ready: ' + ready + ' / ' + total;
+      if (teacherUnlocked) refreshTeacherPanelStats();
+    }
+
+    function renderAll() {
+      var earnedSal = getEarnedSalary();
+      var passive = getPassiveIncome();
+      var totalInc = earnedSal + passive;
+      var totalExp = getTotalExpenses();
+      var netCF = totalInc - totalExp;
+      var netWorth = getNetWorth();
+      var pct = Math.min(100, Math.max(0, Math.round((passive / Math.max(1, totalExp)) * 100)));
+
+      document.getElementById('freedomBanner').classList.toggle('hidden', !state.hasWon);
+      if (state.hasWon) {
+        document.getElementById('freedomSummaryText').textContent =
+          'Passive Income (' + fmt(passive) + '/mo) exceeds Total Monthly Expenses (' + fmt(totalExp) + '/mo) in Month ' + state.month + '!';
+      }
+
+      document.getElementById('hudPlayerTitle').textContent = state.playerName + ' — ' + state.career.emoji + ' ' + state.career.title;
+      document.getElementById('hudRoomBadge').textContent = 'ROOM: ' + state.roomCode;
+      document.getElementById('hudMonthBadge').textContent = 'Month ' + state.month;
+      document.getElementById('hudInflationBadge').textContent = '📈 Property Inflation: ' + state.inflationIndex.toFixed(2) + 'x';
+      document.getElementById('hudPassiveGoal').textContent = fmt(passive);
+      document.getElementById('hudExpenseGoal').textContent = fmt(totalExp);
+      document.getElementById('hudFreedomPct').textContent = pct + '%';
+      document.getElementById('hudProgressBar').style.width = pct + '%';
+
+      var cashEl = document.getElementById('hudCash');
+      cashEl.textContent = fmt(state.cash);
+      cashEl.className = 'kpi-value mono ' + (state.cash >= 0 ? 'text-pos' : 'text-neg');
+
+      var cfEl = document.getElementById('hudCashFlow');
+      cfEl.textContent = (netCF >= 0 ? '+' : '') + fmt(netCF) + '/mo';
+      cfEl.className = 'kpi-value mono ' + (netCF >= 0 ? 'text-blue' : 'text-neg');
+
+      document.getElementById('hudPassive').textContent = fmt(passive) + '/mo';
+
+      var nwEl = document.getElementById('hudNetWorth');
+      nwEl.textContent = fmt(netWorth);
+      nwEl.className = 'kpi-value mono ' + (netWorth >= 0 ? 'text-pos' : 'text-neg');
+
+      var totalGainPct = ((state.inflationIndex - 1) * 100).toFixed(1);
+      document.getElementById('inflationTickerText').textContent = state.month === 1
+        ? '📊 Month 1 Inflation Report: Property values start at 1.00x baseline. Each month adds +2.0% to +3.5% property inflation!'
+        : '📈 Month ' + state.month + ' Inflation Report: Property prices rose +' + state.lastMonthInflationPct + '% this month (Cumulative: +' + totalGainPct + '%). Sell owned assets in My Portfolio to lock in profit!';
+      document.getElementById('stockClimateBadge').textContent = 'Market: ' + state.marketLabel;
+
+      var ownedCount = state.assets.length;
+      document.getElementById('ownedCountPill').textContent = String(ownedCount);
+      document.getElementById('shopOwnedShortcutCount').textContent = String(ownedCount);
+
+      document.getElementById('shiftCounterText').textContent = state.shiftsCompleted + ' / ' + SHIFTS_PER_MONTH + ' Shifts Completed';
+      document.getElementById('shiftBlocks').innerHTML = [1, 2, 3]
+        .map(function (n) { return '<div class="shift-dot ' + (n <= state.shiftsCompleted ? 'done' : '') + '"></div>'; })
+        .join('');
+
+      document.getElementById('shiftPayTag').textContent = '+' + fmt(Math.round(state.salary / SHIFTS_PER_MONTH));
+      document.getElementById('overtimePayTag').textContent = '+' + fmt(Math.round(state.salary * 0.15));
+
+      var shiftsDone = state.shiftsCompleted >= SHIFTS_PER_MONTH;
+      document.getElementById('workShiftBtn').disabled = shiftsDone;
+      document.getElementById('overtimeBtn').disabled = state.overtimeUsedThisMonth;
+      document.getElementById('soloAdvanceBtn').disabled = !shiftsDone;
+
+      var readyBtn = document.getElementById('markReadyBtn');
+      var readyLbl = document.getElementById('markReadyLabel');
+      if (state.isReadyForNextMonth) {
+        readyBtn.className = 'btn btn-lg btn-emerald';
+        readyLbl.textContent = '✅ Ready for Next Month';
+      } else {
+        readyBtn.className = 'btn btn-lg';
+        readyLbl.textContent = '✋ Mark Ready for Next Month';
+      }
+
+      document.getElementById('workStatusSubtext').textContent = shiftsDone
+        ? 'All 3 shifts complete (' + fmt(earnedSal) + ' paycheck). Shop, sell, bid, or wait for Teacher!'
+        : 'Tap Work Shift ' + (SHIFTS_PER_MONTH - state.shiftsCompleted) + ' more time(s) to earn full ' + fmt(state.salary) + ' monthly salary.';
+
+      updateTeacherBanner();
+      updateReadyCounters();
+      renderMarketplace();
+      renderStatements(earnedSal, passive, totalInc, totalExp, netCF, netWorth);
+      renderAuctionTab();
+      renderBankAndDebts();
+      renderLeaderboard();
+    }
+
+    function renderMarketplace() {
+      document.getElementById('marketStocksGrid').innerHTML = state.stocks.map(function (s, idx) {
+        var isIndex = s.kind === 'Index Fund';
+        var badgeCls = isIndex ? 'badge-emerald' : 'badge-amber';
+        var divText = isIndex
+          ? '<span class="mono text-pos">+' + fmt(s.dividend) + '/mo per share</span>'
+          : '<span class="mono text-muted">$0/mo (Price Growth Only)</span>';
+        return (
+          '<div class="card-inner">' +
+            '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">' +
+              '<div>' +
+                '<span class="badge ' + badgeCls + '">' + s.kind + '</span>' +
+                '<div style="font-weight: 800; font-size: 14px; margin-top: 5px;">' + s.symbol + ' — ' + s.name + '</div>' +
+              '</div>' +
+              '<div style="text-align: right;">' +
+                '<div class="kpi-label">Price per Share</div>' +
+                '<div class="mono text-blue" style="font-weight: 800; font-size: 16px;">' + fmt(s.price) + '/sh</div>' +
+              '</div>' +
+            '</div>' +
+            '<p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">' + s.desc + '</p>' +
+            '<div class="breakdown-box">' +
+              '<div class="breakdown-item"><span>Monthly Dividend</span>' + divText + '</div>' +
+              '<div class="breakdown-item"><span>Shares Owned</span><strong class="mono">' + s.shares + ' sh (' + fmt(s.shares * s.price) + ')</strong></div>' +
+            '</div>' +
+            '<div class="stock-btn-row">' +
+              '<button class="btn btn-sm btn-emerald" ' + (state.cash < s.price ? 'disabled' : '') + ' onclick="buyStock(' + idx + ', 1)">Buy 1</button>' +
+              '<button class="btn btn-sm btn-emerald" ' + (state.cash < s.price * 5 ? 'disabled' : '') + ' onclick="buyStock(' + idx + ', 5)">Buy 5</button>' +
+              '<button class="btn btn-sm" ' + (s.shares < 1 ? 'disabled' : '') + ' onclick="sellStock(' + idx + ', 1)">Sell 1</button>' +
+              '<button class="btn btn-sm" ' + (s.shares < 1 ? 'disabled' : '') + ' onclick="sellStock(' + idx + ', ' + s.shares + ')">Sell All</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      function renderCatalogCards(list, type) {
+        return list.map(function (base) {
+          var d = getInflatedCatalogDeal(base);
+          var canBuy = state.cash >= d.downPayment;
+          var downPctStr = Math.round(d.downPct * 100) + '%';
+          var ownedCount = state.assets.filter(function (a) { return a.catalogId === d.id; }).length;
+          return (
+            '<div class="card-inner">' +
+              '<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">' +
+                '<div>' +
+                  '<div style="font-size: 15px; font-weight: 800;">' + d.icon + ' ' + d.name + '</div>' +
+                  '<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px;">' +
+                    '<span class="badge badge-blue mono">' + downPctStr + ' Cash Down</span>' +
+                    '<span class="badge badge-amber mono">' + (d.mortgageApr > 0 ? d.mortgageApr + '% Mortgage APR' : '0% No Loan') + '</span>' +
+                    (ownedCount > 0 ? '<span class="badge badge-emerald mono">Owned: ' + ownedCount + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div style="text-align: right;">' +
+                  '<div class="kpi-label">Full Property Value</div>' +
+                  '<div class="mono" style="font-weight: 800; font-size: 15px;">' + fmt(d.currentPrice) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<p style="font-size: 12px; color: var(--text-secondary); margin: 8px 0;">' + d.desc + '</p>' +
+              '<div class="breakdown-box">' +
+                '<div class="breakdown-item"><span>Cash Down (' + downPctStr + ')</span><strong class="mono text-blue">' + fmt(d.downPayment) + '</strong></div>' +
+                '<div class="breakdown-item"><span>Bank Mortgage</span><strong class="mono">' + fmt(d.mortgagePrincipal) + '</strong></div>' +
+                '<div class="breakdown-item"><span>Monthly Rent</span><strong class="mono text-pos">+' + fmt(d.grossRent) + '/mo</strong></div>' +
+                '<div class="breakdown-item"><span>Mortgage + Maint.</span><strong class="mono text-neg">-' + fmt(d.totalMonthlyCost) + '/mo</strong></div>' +
+              '</div>' +
+              '<div class="line-total">' +
+                '<span>Net Passive Cash Flow</span>' +
+                '<span class="mono ' + (d.netCashFlow >= 0 ? 'text-pos' : 'text-neg') + '">' + (d.netCashFlow >= 0 ? '+' : '') + fmt(d.netCashFlow) + '/mo</span>' +
+              '</div>' +
+              '<button class="btn btn-primary" style="width: 100%; margin-top: 10px;" ' + (!canBuy ? 'disabled' : '') + ' onclick="buyCatalogAsset(\'' + type + '\', \'' + d.id + '\')">' +
+                (canBuy ? 'Buy Now (' + fmt(d.downPayment) + ' Cash Down)' : 'Need ' + fmt(d.downPayment - state.cash) + ' More Cash') +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('marketRealEstateGrid').innerHTML = renderCatalogCards(REAL_ESTATE_CATALOG, 'realestate');
+      document.getElementById('marketBusinessGrid').innerHTML = renderCatalogCards(BUSINESS_CATALOG, 'business');
+    }
+
+    function renderStatements(earnedSal, passive, totalInc, totalExp, netCF, netWorth) {
+      var cfBadge = document.getElementById('isCashFlowBadge');
+      cfBadge.textContent = (netCF >= 0 ? '+' : '') + fmt(netCF) + '/mo';
+      cfBadge.className = 'badge mono ' + (netCF >= 0 ? 'badge-emerald' : 'badge-rose');
+
+      document.getElementById('isSalaryLabel').textContent = 'Active Job Paycheck (' + state.shiftsCompleted + '/' + SHIFTS_PER_MONTH + ' shifts)';
+      document.getElementById('isEarnedSalary').textContent = fmt(earnedSal);
+      document.getElementById('isPassiveIncome').textContent = fmt(passive);
+      document.getElementById('isTotalIncome').textContent = fmt(totalInc);
+
+      document.getElementById('isTaxes').textContent = '-' + fmt(state.taxes);
+      document.getElementById('isLiving').textContent = '-' + fmt(state.living);
+      document.getElementById('isDebtService').textContent = '-' + fmt(getDebtService() + (state.pendingStressExpense || 0));
+      document.getElementById('isTotalExpenses').textContent = '-' + fmt(totalExp);
+
+      document.getElementById('bsNetWorthBadge').textContent = 'Net Worth: ' + fmt(netWorth);
+      document.getElementById('bsTotalAssets').textContent = fmt(getAssetsTotal());
+      document.getElementById('bsTotalLiabilities').textContent = fmt(getLiabilitiesTotal());
+
+      var assetHtml = '<div class="line-item"><span>Cash on Hand</span><strong class="mono text-pos">' + fmt(Math.max(0, state.cash)) + '</strong></div>';
+      state.stocks.forEach(function (s, idx) {
+        if (s.shares <= 0) return;
+        var val = s.shares * s.price;
+        assetHtml +=
+          '<div class="line-item">' +
+            '<div>' +
+              '<strong>' + s.symbol + ' (' + s.shares + ' shares)</strong>' +
+              '<div style="font-size: 11px; color: var(--text-muted);">Price: ' + fmt(s.price) + '/sh • Div: +' + fmt(s.shares * s.dividend) + '/mo</div>' +
+            '</div>' +
+            '<div style="text-align: right;">' +
+              '<div class="mono" style="font-weight: 700;">' + fmt(val) + '</div>' +
+              '<button class="btn btn-sm" style="margin-top: 4px;" onclick="sellStock(' + idx + ', ' + s.shares + ')">Sell All</button>' +
+            '</div>' +
+          '</div>';
+      });
+
+      state.assets.forEach(function (a) {
+        var gain = a.value - (a.purchasePrice || a.value);
+        var netEquity = a.value - (a.mortgagePrincipal || 0);
+        assetHtml +=
+          '<div class="line-item">' +
+            '<div>' +
+              '<div style="font-weight: 700;">' + a.name + '</div>' +
+              '<div style="font-size: 11px; color: var(--text-muted);">' +
+                (a.cashFlow >= 0 ? '+' : '') + fmt(a.cashFlow) + '/mo • Value Gain: <span class="' + (gain >= 0 ? 'text-pos' : 'text-neg') + '">' + (gain >= 0 ? '+' : '') + fmt(gain) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align: right;">' +
+              '<div class="mono" style="font-weight: 700;">' + fmt(a.value) + '</div>' +
+              '<button class="btn btn-sm btn-emerald" style="margin-top: 4px;" onclick="sellOwnedAsset(\'' + a.uid + '\')">' +
+                'Sell (' + fmt(netEquity) + ' Cash)' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      });
+
+      if (state.assets.length === 0 && state.stocks.every(function (s) { return s.shares === 0; })) {
+        assetHtml += '<div class="line-item" style="color: var(--text-muted);">No properties or stocks owned yet — visit the 🏪 Investment Shop tab to buy!</div>';
+      }
+      document.getElementById('bsAssetRows').innerHTML = assetHtml;
+
+      var liabHtml = '';
+      state.debts.forEach(function (d) {
+        liabHtml += '<div class="line-item"><span>' + d.name + ' (' + d.apr + '%)</span><strong class="mono text-neg">' + fmt(d.balance) + '</strong></div>';
+      });
+      state.bankLoans.forEach(function (l) {
+        liabHtml += '<div class="line-item"><span>' + l.tierName + ' (' + l.apr + '%)</span><strong class="mono text-neg">' + fmt(l.balance) + '</strong></div>';
+      });
+      state.assets.filter(function (a) { return (a.mortgagePrincipal || 0) > 0; }).forEach(function (a) {
+        liabHtml += '<div class="line-item"><span>Mortgage: ' + a.name + ' (' + a.mortgageApr + '%)</span><strong class="mono text-neg">' + fmt(a.mortgagePrincipal) + '</strong></div>';
+      });
+      if (!liabHtml) {
+        liabHtml = '<div class="line-item" style="color: var(--text-muted);">No active debts or mortgages 🎉</div>';
+      }
+      document.getElementById('bsLiabilityRows').innerHTML = liabHtml;
+
+      document.getElementById('activityLogList').innerHTML = state.logs
+        .map(function (l) { return '<div class="log-entry ' + l.type + '">' + l.text + '</div>'; })
+        .join('');
+    }
+
+    function renderAuctionTab() {
+      document.getElementById('auctionPlayerCash').textContent = fmt(state.cash);
+      var auc = roomState.auction;
+      if (!auc) return;
+      document.getElementById('aucIcon').textContent = auc.icon || '🏠';
+      document.getElementById('aucTitle').textContent = auc.title;
+      document.getElementById('aucDesc').textContent = auc.desc;
+      document.getElementById('aucMarketValue').textContent = fmt(auc.marketValue);
+      document.getElementById('aucCashFlow').textContent = '+' + fmt(auc.cashFlow) + '/mo';
+      document.getElementById('aucStartBid').textContent = fmt(auc.startBid);
+      document.getElementById('aucHighestBid').textContent = fmt(auc.highestBid);
+
+      var mortEl = document.getElementById('aucMortgageInfo');
+      if (auc.attachedMortgage && auc.attachedMortgage > 0) {
+        mortEl.textContent = fmt(auc.attachedMortgage) + ' (' + fmt(auc.attachedMonthlyPayment) + '/mo)';
+      } else {
+        mortEl.textContent = '$0 (100% Debt-Free)';
+      }
+
+      var badge = document.getElementById('aucStatusBadge');
+      var pill = document.getElementById('auctionLivePill');
+      if (auc.isOpen) {
+        badge.textContent = 'OPEN FOR BIDS';
+        badge.className = 'badge badge-emerald';
+        pill.textContent = 'LIVE';
+      } else {
+        badge.textContent = 'AUCTION CLOSED';
+        badge.className = 'badge badge-rose';
+        pill.textContent = 'SOLD';
+      }
+
+      document.getElementById('aucHighestBidder').textContent = auc.highestBidderName
+        ? 'High Bidder: ' + auc.highestBidderName + (auc.highestBidderId === state.playerId ? ' (YOU)' : '')
+        : 'No bids yet — enter your bid below!';
+
+      var cur = auc.highestBid || auc.startBid;
+      var inputEl = document.getElementById('customBidInput');
+      if (!inputEl.value || Number(inputEl.value) <= cur) {
+        inputEl.value = cur + 250;
+      }
+      document.getElementById('placeCustomBidBtn').disabled = !auc.isOpen;
+      document.getElementById('bidBtn250').disabled = !auc.isOpen || state.cash < cur + 250;
+      document.getElementById('bidBtn1000').disabled = !auc.isOpen || state.cash < cur + 1000;
+    }
+
+    function renderBankAndDebts() {
+      var ownedVal = state.assets.reduce(function (s, a) { return s + (a.value || 0); }, 0);
+      document.getElementById('loanTiersContainer').innerHTML = LOAN_TIERS.map(function (t) {
+        var locked = t.requiresAssetValue > 0 && ownedVal < t.requiresAssetValue;
+        var existing = state.bankLoans.find(function (l) { return l.tierId === t.id; });
+        var used = existing ? existing.balance : 0;
+        var rem = Math.max(0, t.maxLimit - used);
+        return (
+          '<div class="card-inner">' +
+            '<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">' +
+              '<div style="display: flex; align-items: center; gap: 8px;">' +
+                '<strong>' + t.name + '</strong>' +
+                '<span class="badge ' + t.badgeClass + ' mono">' + t.badge + '</span>' +
+              '</div>' +
+              '<span class="mono" style="font-size: 12px; color: var(--text-muted);">Avail Limit: ' + fmt(rem) + '</span>' +
+            '</div>' +
+            '<p style="font-size: 12px; color: var(--text-secondary); margin: 6px 0 10px;">' + t.desc + '</p>' +
+            '<div class="work-actions">' +
+              '<button class="btn btn-sm btn-primary" ' + (locked || rem < 1000 ? 'disabled' : '') + ' onclick="takeBankLoan(\'' + t.id + '\', 1000)">+ Borrow $1,000</button>' +
+              '<button class="btn btn-sm btn-primary" ' + (locked || rem < 5000 ? 'disabled' : '') + ' onclick="takeBankLoan(\'' + t.id + '\', 5000)">+ Borrow $5,000</button>' +
+              (locked ? '<span class="text-amber" style="font-size: 11px; font-weight: 700;">🔒 Own ' + fmt(t.requiresAssetValue) + '+ in assets</span>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      document.getElementById('activeBankLoansList').innerHTML = state.bankLoans.length
+        ? state.bankLoans.map(function (l) {
+            var pm = getBankLoanMonthlyPayment(l);
+            return (
+              '<div class="card-inner" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">' +
+                '<div>' +
+                  '<strong>' + l.tierName + ' (' + l.apr + '% APR)</strong>' +
+                  '<div class="mono" style="font-size: 12px; color: var(--text-muted);">Balance: ' + fmt(l.balance) + ' • ~' + fmt(pm) + '/mo</div>' +
+                '</div>' +
+                '<button class="btn btn-sm btn-emerald" ' + (state.cash < l.balance ? 'disabled' : '') + ' onclick="payOffBankLoan(\'' + l.tierId + '\')">Pay Off</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="card-inner" style="font-size: 12px; color: var(--text-muted);">No active bank loans.</div>';
+
+      document.getElementById('debtDeskList').innerHTML = state.debts.length
+        ? state.debts.map(function (d) {
+            return (
+              '<div class="card-inner" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">' +
+                '<div>' +
+                  '<strong>' + d.name + '</strong>' +
+                  '<div class="mono" style="font-size: 12px; color: var(--text-muted);">Balance: ' + fmt(d.balance) + ' • Payment: ' + fmt(d.monthlyPayment) + '/mo (' + d.apr + '% APR)</div>' +
+                '</div>' +
+                '<button class="btn btn-sm btn-emerald" ' + (state.cash < d.balance ? 'disabled' : '') + ' onclick="payOffConsumerDebt(\'' + d.id + '\')">Pay Off</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="card-inner text-pos" style="font-size: 12px; font-weight: 700;">All consumer debts paid off!</div>';
+    }
+
+    function renderLeaderboard() {
+      var me = {
+        id: state.playerId,
+        name: state.playerName + ' (You)',
+        career: state.career.title.split(' ').pop() + ' ' + state.career.emoji,
+        month: state.month,
+        passive: Math.round(getPassiveIncome()),
+        expenses: Math.round(getTotalExpenses()),
+        ratio: Math.min(999, Math.round((getPassiveIncome() / Math.max(1, getTotalExpenses())) * 100)),
+        cashFlow: Math.round(getMonthlyCashFlow()),
+        netWorth: Math.round(getNetWorth()),
+        escaped: state.hasWon,
+        ready: state.isReadyForNextMonth,
+        isMe: true
+      };
+
+      var rows = [me];
+      if (fbConnected) {
+        Object.keys(livePlayersMap).forEach(function (pid) {
+          if (pid === state.playerId) return;
+          var p = livePlayersMap[pid];
+          rows.push({
+            id: pid,
+            name: p.n || 'Student',
+            career: p.c || '',
+            month: p.m || 1,
+            passive: p.p || 0,
+            expenses: p.e || 1,
+            ratio: p.r || 0,
+            cashFlow: p.cf || 0,
+            netWorth: p.nw || 0,
+            escaped: !!p.w,
+            ready: !!p.rdy,
+            isMe: false
+          });
+        });
+      } else {
+        SIMULATED_CLASSMATES.forEach(function (sim) {
+          rows.push(Object.assign({}, sim, { isMe: false }));
+        });
+      }
+
+      rows.sort(function (a, b) {
+        if (a.escaped !== b.escaped) return a.escaped ? -1 : 1;
+        if (b.ratio !== a.ratio) return b.ratio - a.ratio;
+        return b.netWorth - a.netWorth;
+      });
+
+      document.getElementById('lbCountBadge').textContent = String(rows.length);
+      document.getElementById('leaderboardTableBody').innerHTML = rows.map(function (r, i) {
+        var rankLabel = i === 0 ? '🥇 1' : i === 1 ? '🥈 2' : i === 2 ? '🥉 3' : '#' + (i + 1);
+        var statusBadge = r.escaped
+          ? '<span class="badge badge-emerald">🏆 ESCAPED</span>'
+          : '<span class="badge mono">' + r.ratio + '% Freedom</span>';
+        var readyBadge = r.ready
+          ? '<span class="badge badge-emerald">✅ Ready</span>'
+          : '<span class="badge badge-amber">Working</span>';
+        return (
+          '<tr class="' + (r.isMe ? 'me-row' : '') + '">' +
+            '<td class="mono" style="font-weight: 800;">' + rankLabel + '</td>' +
+            '<td>' +
+              '<div style="font-weight: 700;">' + r.name + '</div>' +
+              '<div style="font-size: 11px; color: var(--text-muted);">' + r.career + ' • M' + r.month + '</div>' +
+            '</td>' +
+            '<td>' + statusBadge + '</td>' +
+            '<td class="mono"><span class="text-pos">' + fmt(r.passive) + '</span> / <span class="text-neg">' + fmt(r.expenses) + '</span></td>' +
+            '<td class="mono ' + (r.cashFlow >= 0 ? 'text-pos' : 'text-neg') + '" style="font-weight: 700;">' + (r.cashFlow >= 0 ? '+' : '') + fmt(r.cashFlow) + '/mo</td>' +
+            '<td class="mono" style="font-weight: 800;">' + fmt(r.netWorth) + '</td>' +
+            '<td style="text-align: right;">' + readyBadge + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    /* ====================================================================
+       8. BOOTSTRAP
+       ==================================================================== */
+    (function boot() {
+      if (window.location && window.location.protocol === 'file:') {
+        document.getElementById('fileProtocolBanner').classList.remove('hidden');
+      }
+
+      document.getElementById('studentNameInput').value = state.playerName;
+      document.getElementById('roomCodeInput').value = state.roomCode;
+      document.getElementById('careerSelect').innerHTML = CAREERS
+        .map(function (c) {
+          return '<option value="' + c.id + '">' + c.emoji + ' ' + c.title + ' (' + fmt(c.salary) + '/mo)</option>';
+        })
+        .join('');
+
+      var savedFb = safeGetStorage('cashflow_v4_fb_config');
+      var activeCfg = EMBEDDED_FIREBASE_CONFIG;
+      if (!activeCfg && savedFb) {
+        try {
+          activeCfg = JSON.parse(savedFb);
+        } catch (e) {}
+      }
+      if (activeCfg) {
+        connectFirebaseConfig(activeCfg);
+      }
+
+      renderAll();
+    })();
+  </script>
+
+</body></html>
